@@ -599,6 +599,27 @@ Seperti scope, method-method ini mengelompokkan kondisi sebelumnya kalau ada `or
 
 Method-method ini bukan scope, jadi scope dengan nama yang sama di model tidak pernah dipanggil, `hasNamedScope()` mengembalikan `false` untuknya, dan method ini tidak bisa diberikan ke `scopes()`.
 
+`EloquentKompactServiceProvider` juga mendaftarkan tiga macro pada `Illuminate\Database\Eloquent\Builder` bawaan Eloquent, jadi ketiganya tersedia di semua model Eloquent (bukan hanya `KompactModel`) dan memproses baris satu model demi satu model agar model event dan observer tetap terpanggil:
+
+Gunakan `safeCreate()` untuk menambahkan banyak baris sekaligus sambil tetap menjalankan event Eloquent dan observer untuk setiap model. Setiap baris dibuat lewat method `create()` Eloquent, bukan bulk insert langsung.
+
+```php
+// chunkById($chunkSize) + $model->update($attributes), mengembalikan jumlah model yang di-update
+Order::where('status', 'draft')->safeUpdate(['status' => 'cancelled']);
+Order::where('status', 'draft')->safeUpdate(['status' => 'cancelled'], chunkSize: 500);
+
+// chunkById($chunkSize) + $model->delete(), mengembalikan jumlah model yang dihapus
+Order::where('status', 'cancelled')->safeDelete();
+
+// $builder->create($row) untuk setiap baris, mengembalikan array<int, Model>
+Stock::safeCreate([
+    ['name' => 'Emas', 'quantity_gram' => 0],
+    ['name' => 'Perak', 'quantity_gram' => 0],
+]);
+```
+
+`safeUpdate()` dan `safeDelete()` memecah query berdasarkan primary key (`chunkById()`, default `200`) dan hanya menambah hitungan yang dikembalikan saat `$model->update()` atau `$model->delete()` bernilai truthy (jadi baris yang dibatalkan oleh observer yang mengembalikan `false` tidak ikut dihitung). Karena `safeCreate()` berjalan sebagai macro di `Eloquent\Builder` dan bukan method `Relation`, memanggil `$post->comments()->safeCreate($rows)` tidak mengisi foreign key relasinya — tetap gunakan `$post->comments()->createMany($rows)` bawaan Eloquent pada relasi.
+
 ### StaticH
 
 ```php
@@ -686,7 +707,7 @@ Relasi dinamis bukan method, jadi IDE tidak bisa melihatnya. Generate file helpe
 php artisan make:ide-helper
 ```
 
-Command ini menulis `_ide_helper_kompact.php` (`@property-read` dan `@method` untuk setiap relasi dinamis dari model yang langsung berada di `path.model` dan memakai `AutoRelation`) lalu mendaftarkannya sebagai class mixin di `ide.json` untuk Laravel Idea. Setiap mixin adalah class berawalan `_EK_` di dalam `EloquentKompact\IdeHelper`, misalnya `EloquentKompact\IdeHelper\App\Models\_EK_User` untuk `App\Models\User`, jadi tidak pernah muncul sebagai class `User` kedua. Entri `classMixins` lain di `ide.json` tetap dipertahankan.
+Command ini menulis `_ide_helper_kompact.php` (`@property-read` dan `@method` untuk setiap relasi dinamis dari model yang langsung berada di `path.model` dan memakai `AutoRelation`, beserta stub dan mixin untuk helper [`Schema\Blueprint`](#schemablueprint) dan macro safe bulk [`Builder`](#builder)) lalu mendaftarkannya sebagai class mixin di `ide.json` untuk Laravel Idea. Setiap mixin adalah class berawalan `_EK_` di dalam `EloquentKompact\IdeHelper`, misalnya `EloquentKompact\IdeHelper\App\Models\_EK_User` untuk `App\Models\User`, jadi tidak pernah muncul sebagai class `User` kedua. Entri `classMixins` lain di `ide.json` tetap dipertahankan.
 
 Kalau model terkait memakai builder-nya sendiri, seperti [`Model\Builder`](#builder) pada `KompactModel`, `@method` relasinya juga mengembalikan builder itu, jadi method-method-nya disarankan setelah `$post->comments()`.
 
@@ -1151,10 +1172,11 @@ Regex::create()->contain(Quantifier::oneOrMore, Regex::create()->range('a', 'z')
 
 ## Fungsi helper
 
-Helper-helper ini ada di tiga namespace, jadi import dulu:
+Helper-helper ini ada di empat namespace, jadi import dulu:
 
 ```php
 use function JundFauz\EloquentKompact\is_all;
+use function JundFauz\EloquentKompact\Compare\is;
 use function JundFauz\EloquentKompact\Array\pull;
 use function JundFauz\EloquentKompact\String\concat;
 use const JundFauz\EloquentKompact\NEW_LINE;
@@ -1164,9 +1186,9 @@ Upgrade dari versi major sebelumnya? Lihat [UPGRADE.id.md](UPGRADE.id.md) untuk 
 
 ### Pengecekan
 
-Di `JundFauz\EloquentKompact`.
+Di `JundFauz\EloquentKompact` (beserta `is()` di `JundFauz\EloquentKompact\Compare`).
 
-`is_not()`, `is_all()`, `is_any()`, `is_any_of()` dan `is_all_of()` menerima pengecekan lewat namanya. Pengecekannya adalah fungsi yang mengembalikan `bool`, dicari dengan urutan ini: namanya sendiri (`'defined'` → `defined()`), `is_` + namanya (`'null'` → `is_null()`), lalu `array_is_` + namanya (`'list'` → `array_is_list()`), lalu tiga hal yang sama di package ini (`'app_local_or_test'` → `is_app_local_or_test()`), lalu di helper [string](#string) dan [array](#array)-nya (`'count_one'` → `Array\is_count_one()`, `'in'` → `Array\in()`). Nama yang mengandung kata `not` (dalam snake case) adalah pengecekan tanpa kata itu, dinegasikan: `'not_null'` → `! is_null()`, `'not_in'` → `! Array\in()`, `'is_not_null'` → `! is_null()`, jadi `is_all('not_null', $a, $b)` mengecek `! is_null()` pada setiap nilai. Fungsi yang mengembalikan hal lain dilewati, jadi `'file'` adalah `is_file()`, bukan `file()`. Nama yang tidak punya fungsi seperti itu melempar `BadMethodCallException`.
+`is_not()`, `is_all()`, `is_any()`, `is_any_of()` dan `is_all_of()` menerima pengecekan lewat namanya. Pengecekannya adalah fungsi yang mengembalikan `bool`, dicari dengan urutan ini: namanya sendiri (`'defined'` → `defined()`), `is_` + namanya (`'null'` → `is_null()`), lalu `array_is_` + namanya (`'list'` → `array_is_list()`), lalu tiga hal yang sama di package ini (`'app_local_or_test'` → `is_app_local_or_test()`), lalu di helper `Compare` (`'is'` → `Compare\is()`), [string](#string) dan [array](#array)-nya (`'count_one'` → `Array\is_count_one()`, `'in'` → `Array\in()`). Nama yang mengandung kata `not` (dalam snake case) adalah pengecekan tanpa kata itu, dinegasikan: `'not_null'` → `! is_null()`, `'not_in'` → `! Array\in()`, `'is_not_null'` → `! is_null()`, jadi `is_all('not_null', $a, $b)` mengecek `! is_null()` pada setiap nilai. Fungsi yang mengembalikan hal lain dilewati, jadi `'file'` adalah `is_file()`, bukan `file()`. Nama yang tidak punya fungsi seperti itu melempar `BadMethodCallException`.
 
 | Fungsi | Hasil |
 |---|---|
@@ -1179,7 +1201,9 @@ Di `JundFauz\EloquentKompact`.
 | `is_not_null($value)` | `! is_null()` |
 | `not($condition)` | `! $condition` |
 | `same_with($a, $b, $cast = null)` / `not_same_with($a, $b, $cast = null)` | `$a === $b` / `$a !== $b`. Dengan cast, kedua nilai di-cast dulu dengannya: `same_with('5', 5, 'integer')` → `true` |
+| `Compare\is($a, $b)` | `$a === $b` (di `JundFauz\EloquentKompact\Compare`; juga dikenali sebagai `'is'` / `'not_is'` di `all()`, `any()`, `is_not()`, `is_any_of()` dan `is_all_of()` — pada model Eloquent, `'is'` memanggil `Model::is()`) |
 | `same_with_one_of($value, ...$others)` | Apakah `$value` `===` dengan salah satu nilai lain; `false` tanpa nilai lain |
+| `matches($comparison, $matchAll = true)` | Menjalankan `same_with(...$payload)` pada daftar payload perbandingan (atau `not_same_with()` bila elemen terakhir `'not'` ditambahkan), mengembalikan apakah semua (`$matchAll = true`) atau minimal satu (`$matchAll = false`) cocok; mengembalikan `$matchAll` saat `$comparison` kosong: `matches([[$a, 1], ['5', 5, 'integer'], [$b, 2, 'not']])` → `true` |
 | `cast_as($value, $cast = null)` | Nilai yang di-cast dengan cast Laravel (baik dari nilai mentah database maupun array/object PHP), seperti atribut model: `cast_as('10.5', 'decimal:2')` → `'10.50'`, `cast_as('paid', Status::class)` → `Status::Paid`, `cast_as([1, 2], 'collection')` → `Collection`. Cast tanggal menghasilkan object Carbon (tanpa membutuhkan koneksi database). Tanpa cast, nilainya dikembalikan apa adanya |
 | `null_if($condition, $value)` / `nullIf($condition, $value)` | `null` kalau `$condition` bernilai truthy, atau `$value`: `null_if($order->isCancelled(), $order->total)`. `nullIf()` adalah alias |
 | `null_if_not($condition, $value)` | `null` kalau `$condition` bernilai falsy, atau `$value`: `null_if_not($order->isFinished(), $order->total)` |
@@ -1250,6 +1274,7 @@ Di `JundFauz\EloquentKompact\Array`.
 | `merge_as_array(...$values)` | Array asosiatif, collection asosiatif dan named argument (`key: $value` sebagai `['key' => $value]`) digabung beserta key-nya, key yang belakangan menang dan nilai bersarang tetap apa adanya: `merge_as_array(['a' => 1], b: 2)` → `['a' => 1, 'b' => 2]`. Di sini `null`, string kosong dan array kosong yang dikirim secara posisional diabaikan. Kalau ada nilai lain di sampingnya, semua nilai masuk ke satu list datar, termasuk array dan collection bersarang; key dibuang dan `null` dipertahankan: `merge_as_array(['a' => 1], 'x')` → `[1, 'x']` |
 | `is_associative($value)` | Apakah nilainya array yang bukan list, jadi `[5 => 'x']` juga termasuk; `[]` tidak |
 | `is_array_or_collection($value)` | Apakah nilainya array atau `Collection` Laravel |
+| `is_count($value, $howMany)` | Apakah array atau `Countable`-nya punya `$howMany` item |
 | `is_count_zero($value)` / `is_count_one($value)` / `is_count_many($value)` | Apakah array atau `Countable`-nya tidak punya item / punya satu item / lebih dari satu item |
 | `in($needle, $haystack, $strict = false, $delimiter = ',')` | `in_array()` untuk array, collection, atau string maupun `Stringable` yang dipecah dengan `$delimiter`: `in('max', 'min,max')` → `true` |
 | `arrs($array, ...$methods)` | Merangkai method static `Arr` dari Laravel pada `$array`, meneruskan array saat ini sebagai argumen pertama di tiap pemanggilan, dengan named argument dan nilai `blank()` ditangani seperti [`chain()`](#string-path-dan-file): `arrs(['a' => 1, 'b' => null], only: [['a', 'b']], whereNotNull: '')` → `['a' => 1]` |

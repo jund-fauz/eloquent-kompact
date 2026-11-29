@@ -599,6 +599,27 @@ Like a scope, these methods put the earlier conditions in a group if they contai
 
 These methods are not scopes, so a scope of the same name on a model is never called, `hasNamedScope()` returns `false` for them, and they cannot be passed to `scopes()`.
 
+`EloquentKompactServiceProvider` also registers three macros on Eloquent's base `Illuminate\Database\Eloquent\Builder`, so they are available on every Eloquent model (not only `KompactModel`) and process records one model at a time so model events and observers still fire:
+
+Use `safeCreate()` when you need to insert many rows while still running each model's Eloquent events and observers. It creates each row through Eloquent's `create()` method instead of a raw bulk insert.
+
+```php
+// chunkById($chunkSize) + $model->update($attributes), returning the count of updated models
+Order::where('status', 'draft')->safeUpdate(['status' => 'cancelled']);
+Order::where('status', 'draft')->safeUpdate(['status' => 'cancelled'], chunkSize: 500);
+
+// chunkById($chunkSize) + $model->delete(), returning the count of deleted models
+Order::where('status', 'cancelled')->safeDelete();
+
+// $builder->create($row) for each row, returning array<int, Model>
+Stock::safeCreate([
+    ['name' => 'Gold', 'quantity_gram' => 0],
+    ['name' => 'Silver', 'quantity_gram' => 0],
+]);
+```
+
+`safeUpdate()` and `safeDelete()` chunk by primary key (`chunkById()`, default `200`) and only increment the returned count when `$model->update()` or `$model->delete()` returns truthy (so rows vetoed by an observer returning `false` are not counted). Because `safeCreate()` runs as an `Eloquent\Builder` macro rather than a `Relation` method, calling `$post->comments()->safeCreate($rows)` does not set the relation's foreign key — keep using Eloquent's built-in `$post->comments()->createMany($rows)` on relations.
+
 ### StaticH
 
 ```php
@@ -686,7 +707,7 @@ Dynamic relations are not methods, so IDEs cannot see them. Generate a helper fi
 php artisan make:ide-helper
 ```
 
-It writes `_ide_helper_kompact.php` (`@property-read` and `@method` for every dynamic relation of the models directly in `path.model` that use `AutoRelation`) and registers it as a class mixin in `ide.json` for Laravel Idea. Each mixin is a `_EK_`-prefixed class inside `EloquentKompact\IdeHelper`, e.g. `EloquentKompact\IdeHelper\App\Models\_EK_User` for `App\Models\User`, so it never shows up as a second `User` class. Other `classMixins` entries in `ide.json` are kept.
+It writes `_ide_helper_kompact.php` (`@property-read` and `@method` for every dynamic relation of the models directly in `path.model` that use `AutoRelation`, plus stubs and mixins for the [`Schema\Blueprint`](#schemablueprint) helpers and safe bulk [`Builder`](#builder) macros) and registers them as class mixins in `ide.json` for Laravel Idea. Each mixin is a `_EK_`-prefixed class inside `EloquentKompact\IdeHelper`, e.g. `EloquentKompact\IdeHelper\App\Models\_EK_User` for `App\Models\User`, so it never shows up as a second `User` class. Other `classMixins` entries in `ide.json` are kept.
 
 When the related model uses its own builder, such as [`Model\Builder`](#builder) on a `KompactModel`, the `@method` of the relation also returns that builder, so its methods are suggested after `$post->comments()`.
 
@@ -1151,10 +1172,11 @@ Regex::create()->contain(Quantifier::oneOrMore, Regex::create()->range('a', 'z')
 
 ## Helper functions
 
-The helpers live in three namespaces, so import them first:
+The helpers live in four namespaces, so import them first:
 
 ```php
 use function JundFauz\EloquentKompact\is_all;
+use function JundFauz\EloquentKompact\Compare\is;
 use function JundFauz\EloquentKompact\Array\pull;
 use function JundFauz\EloquentKompact\String\concat;
 use const JundFauz\EloquentKompact\NEW_LINE;
@@ -1164,9 +1186,9 @@ Upgrading from an older major version? See [UPGRADE.md](UPGRADE.md) for the old 
 
 ### Checks
 
-In `JundFauz\EloquentKompact`.
+In `JundFauz\EloquentKompact` (plus `is()` in `JundFauz\EloquentKompact\Compare`).
 
-`is_not()`, `is_all()`, `is_any()`, `is_any_of()` and `is_all_of()` take a check by its name. The check is a function that returns a `bool`, found in this order: the name itself (`'defined'` → `defined()`), `is_` + the name (`'null'` → `is_null()`), then `array_is_` + the name (`'list'` → `array_is_list()`), then the same three in this package (`'app_local_or_test'` → `is_app_local_or_test()`), then in its [string](#strings) and [array](#arrays) helpers (`'count_one'` → `Array\is_count_one()`, `'in'` → `Array\in()`). A name with the word `not` (in snake case) is the check without it, negated: `'not_null'` → `! is_null()`, `'not_in'` → `! Array\in()`, `'is_not_null'` → `! is_null()`, so `is_all('not_null', $a, $b)` checks `! is_null()` on every value. A function that returns something else is skipped, so `'file'` is `is_file()`, not `file()`. A name without such a function throws a `BadMethodCallException`.
+`is_not()`, `is_all()`, `is_any()`, `is_any_of()` and `is_all_of()` take a check by its name. The check is a function that returns a `bool`, found in this order: the name itself (`'defined'` → `defined()`), `is_` + the name (`'null'` → `is_null()`), then `array_is_` + the name (`'list'` → `array_is_list()`), then the same three in this package (`'app_local_or_test'` → `is_app_local_or_test()`), then in its `Compare` (`'is'` → `Compare\is()`), [string](#strings) and [array](#arrays) helpers (`'count_one'` → `Array\is_count_one()`, `'in'` → `Array\in()`). A name with the word `not` (in snake case) is the check without it, negated: `'not_null'` → `! is_null()`, `'not_in'` → `! Array\in()`, `'is_not_null'` → `! is_null()`, so `is_all('not_null', $a, $b)` checks `! is_null()` on every value. A function that returns something else is skipped, so `'file'` is `is_file()`, not `file()`. A name without such a function throws a `BadMethodCallException`.
 
 | Function | Result |
 |---|---|
@@ -1179,7 +1201,9 @@ In `JundFauz\EloquentKompact`.
 | `is_not_null($value)` | `! is_null()` |
 | `not($condition)` | `! $condition` |
 | `same_with($a, $b, $cast = null)` / `not_same_with($a, $b, $cast = null)` | `$a === $b` / `$a !== $b`. With a cast, both values are cast with it first: `same_with('5', 5, 'integer')` → `true` |
+| `Compare\is($a, $b)` | `$a === $b` (in `JundFauz\EloquentKompact\Compare`; also resolved as `'is'` / `'not_is'` in `all()`, `any()`, `is_not()`, `is_any_of()` and `is_all_of()` — on Eloquent models, `'is'` calls `Model::is()` instead) |
 | `same_with_one_of($value, ...$others)` | Whether `$value` is `===` to one of the others; `false` without others |
+| `matches($comparison, $matchAll = true)` | Runs `same_with(...$payload)` across a list of comparison payloads (or `not_same_with()` when a trailing `'not'` element is appended), returning whether every (`$matchAll = true`) or at least one (`$matchAll = false`) matches; returns `$matchAll` when `$comparison` is empty: `matches([[$a, 1], ['5', 5, 'integer'], [$b, 2, 'not']])` → `true` |
 | `cast_as($value, $cast = null)` | The value cast with a cast of Laravel (from a raw database value or a PHP array/object), like an attribute of a model: `cast_as('10.5', 'decimal:2')` → `'10.50'`, `cast_as('paid', Status::class)` → `Status::Paid`, `cast_as([1, 2], 'collection')` → `Collection`. A date cast gives a Carbon object (without needing a database connection). Without a cast the value is returned as it is |
 | `null_if($condition, $value)` / `nullIf($condition, $value)` | `null` if `$condition` is truthy, or `$value`: `null_if($order->isCancelled(), $order->total)`. `nullIf()` is an alias |
 | `null_if_not($condition, $value)` | `null` if `$condition` is falsy, or `$value`: `null_if_not($order->isFinished(), $order->total)` |
@@ -1250,6 +1274,7 @@ In `JundFauz\EloquentKompact\Array`.
 | `merge_as_array(...$values)` | Associative arrays, associative collections and named arguments (`key: $value` as `['key' => $value]`) merged with their keys, where a later key wins and nested values stay as they are: `merge_as_array(['a' => 1], b: 2)` → `['a' => 1, 'b' => 2]`. `null`, blank strings and empty arrays passed positionally are ignored there. With any other value next to them, every value goes in one flat list, nested arrays and collections included; keys are dropped and `null` is kept: `merge_as_array(['a' => 1], 'x')` → `[1, 'x']` |
 | `is_associative($value)` | Whether the value is an array that is not a list, so also `[5 => 'x']`; `[]` is not |
 | `is_array_or_collection($value)` | Whether the value is an array or a Laravel `Collection` |
+| `is_count($value, $howMany)` | Whether the array or `Countable` has `$howMany` items |
 | `is_count_zero($value)` / `is_count_one($value)` / `is_count_many($value)` | Whether the array or `Countable` has no item / one item / more than one item |
 | `in($needle, $haystack, $strict = false, $delimiter = ',')` | `in_array()` for an array, a collection, or a string or `Stringable` split by `$delimiter`: `in('max', 'min,max')` → `true` |
 | `arrs($array, ...$methods)` | Chains static methods of Laravel's `Arr` on `$array`, passing the current array as the first argument of each call, with named and `blank()` arguments handled like [`chain()`](#strings-paths-and-files): `arrs(['a' => 1, 'b' => null], only: [['a', 'b']], whereNotNull: '')` → `['a' => 1]` |
