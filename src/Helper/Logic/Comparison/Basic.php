@@ -95,7 +95,7 @@ function is_negation_and_get_raw_function(string $function): array
 
 /**
  * The name of the function returning a bool that checks $what (a leading not_ removed), without the
- * cache: $what, is_$what or array_is_$what, globally or in this package (its String and Array helpers included)
+ * cache: $what, is_$what or array_is_$what, globally or in this package (its Compare, String and Array helpers included)
  *
  * @param string $what
  * @return string
@@ -104,7 +104,7 @@ function is_negation_and_get_raw_function(string $function): array
  */
 function resolve_what_function(string $what): string
 {
-    $namespaceVariations = [null, '', 'String', 'Array'];
+    $namespaceVariations = [null, '', 'Compare', 'String', 'Array'];
     $basicVariations = merge_as_array($what, not_same_with($isWhat = is($what), $what) ? $isWhat : [], "array_$isWhat");
     foreach ($namespaceVariations as $namespaceVariation) {
         foreach ($basicVariations as $basicVariation) {

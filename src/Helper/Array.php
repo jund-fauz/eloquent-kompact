@@ -10,8 +10,8 @@ use JundFauz\EloquentKompact\Builder\Collection;
 use JundFauz\EloquentKompact\Builder\Str;
 use function JundFauz\EloquentKompact\cast_as;
 use function JundFauz\EloquentKompact\collect as collect;
+use function JundFauz\EloquentKompact\Compare\is;
 use function JundFauz\EloquentKompact\is_not_null;
-use function JundFauz\EloquentKompact\same_with;
 
 /**
  * Flattens the array in place, nested arrays included
@@ -338,6 +338,18 @@ function is_associative(mixed $data): bool
 }
 
 /**
+ * Whether `$data` has `$howMany` items.
+ *
+ * @param array|Countable $data
+ * @param int $howMany
+ * @return bool
+ */
+function is_count(array|Countable $data, int $howMany): bool
+{
+    return is($howMany, count($data));
+}
+
+/**
  * Whether the count is 0
  *
  * @param array|Countable $data
@@ -345,7 +357,7 @@ function is_associative(mixed $data): bool
  */
 function is_count_zero(array|Countable $data): bool
 {
-    return same_with(count($data), 0);
+    return is_count($data, 0);
 }
 
 /**
@@ -356,7 +368,7 @@ function is_count_zero(array|Countable $data): bool
  */
 function is_count_one(array|Countable $data): bool
 {
-    return same_with(count($data), 1);
+    return is_count($data, 1);
 }
 
 /**

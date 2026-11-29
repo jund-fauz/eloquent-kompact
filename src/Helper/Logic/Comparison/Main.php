@@ -2,6 +2,8 @@
 
 namespace JundFauz\EloquentKompact;
 
+use function JundFauz\EloquentKompact\Array\is_count;
+
 /**
  * Whether the values are identical (===), after casting both with $cast when it is given
  *
@@ -25,6 +27,34 @@ function same_with(mixed $firstValue, mixed $secondValue, ?string $cast = null):
 function same_with_one_of(mixed $toCompareValue, mixed ...$anotherValues): bool
 {
     return in_array($toCompareValue, $anotherValues, true);
+}
+
+/**
+ * Whether every (or at least one, when `$matchAll` is `false`) payload in `$comparison` matches via `same_with()`
+ * (or against one of the items when the second value is an array), negated when a trailing `'not'` element is appended;
+ * returns `$matchAll` when `$comparison` is empty.
+ *
+ * @param array<int, array<int, mixed>> $comparison
+ * @param bool $matchAll
+ * @return bool
+ */
+function matches(array $comparison, bool $matchAll = true): bool
+{
+    return array_reduce($comparison, function ($acc, $payload) use ($matchAll) {
+        if (is_array($payload[1])) {
+            $function = 'in_array';
+        } else {
+            $function = 'same_with';
+            if (count($payload) > 2 && same_with(array_last($payload), 'not')) {
+                $function = snake_concat(array_pop($payload), $function);
+            }
+            $function = namespace_concat(__NAMESPACE__, $function);
+        }
+        $current = $function(...$payload);
+        return $matchAll
+            ? $acc && $current
+            : $acc || $current;
+    }, $matchAll);
 }
 
 /**

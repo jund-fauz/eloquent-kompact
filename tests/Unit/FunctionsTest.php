@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\File;
 use JundFauz\EloquentKompact\Array as Arr;
 use JundFauz\EloquentKompact\Builder\Relation;
 use JundFauz\EloquentKompact\Cast\UuidCast;
+use JundFauz\EloquentKompact\Compare;
 use JundFauz\EloquentKompact\String as Str;
 use JundFauz\EloquentKompact\Builder\Str as KompactStr;
 use JundFauz\EloquentKompact\Tests\TestCase;
@@ -48,6 +49,7 @@ use function JundFauz\EloquentKompact\is_app_local_or_test;
 use function JundFauz\EloquentKompact\is_file_exist;
 use function JundFauz\EloquentKompact\is_not;
 use function JundFauz\EloquentKompact\is_not_null;
+use function JundFauz\EloquentKompact\matches;
 use function JundFauz\EloquentKompact\object_compact;
 use function JundFauz\EloquentKompact\namespace_concat;
 use function JundFauz\EloquentKompact\namespace_trim;
@@ -725,12 +727,12 @@ class FunctionsTest extends TestCase
     #[Test]
     public function it_skips_a_function_that_does_not_return_a_bool(): void
     {
-        // count() returns an int and file() array|false, so their is_ functions are used instead
+        // strlen() returns an int and file() array|false, so file() falls back to is_file() and strlen() fails
         $this->assertTrue(is_any_of(__FILE__, 'file'));
         $this->assertFalse(is_any_of(__DIR__ . '/missing', 'file'));
         $this->expectException(BadMethodCallException::class);
 
-        is_all('count', [1]);
+        is_all('strlen', 'abc');
     }
 
     #[Test]
@@ -756,6 +758,40 @@ class FunctionsTest extends TestCase
         $this->assertFalse(same_with(new stdClass, new stdClass));
         $this->assertTrue(not_same_with(1, '1'));
         $this->assertFalse(not_same_with(null, null));
+        $this->assertTrue(Compare\is($object, $object));
+        $this->assertTrue(Compare\is(1, 1));
+        $this->assertFalse(Compare\is(1, '1'));
+        $this->assertTrue(is_not('is', 1, '1'));
+        $this->assertFalse(is_not('is', 1, 1));
+        $this->assertTrue(\JundFauz\EloquentKompact\all(is: [1, 1], not_is: [1, 2]));
+        $this->assertTrue(is_any_of(5, is: 5));
+        $this->assertFalse(is_all_of(5, is: '5'));
+    }
+
+    #[Test]
+    public function it_matches_multiple_same_with_comparisons(): void
+    {
+        $this->assertTrue(matches([
+            [1, 1],
+            ['not', 'not'],
+            ['5', 5, 'integer'],
+            [1, 2, 'not'],
+            ['5', 6, 'integer', 'not'],
+        ]));
+        $this->assertFalse(matches([
+            [1, 1],
+            [1, '1'],
+        ]));
+        $this->assertTrue(matches([
+            [1, '1'],
+            ['paid', FunctionsTestStatus::Paid, FunctionsTestStatus::class],
+        ], false));
+        $this->assertFalse(matches([
+            [1, '1'],
+            [5, 5, null, 'not'],
+        ], false));
+        $this->assertTrue(matches([]));
+        $this->assertFalse(matches([], false));
     }
 
     #[Test]
@@ -810,6 +846,11 @@ class FunctionsTest extends TestCase
     #[Test]
     public function it_checks_the_count(): void
     {
+        $this->assertTrue(Arr\is_count([1, 2], 2));
+        $this->assertTrue(Arr\is_count(new ArrayObject(['a' => 1]), 1));
+        $this->assertFalse(Arr\is_count([1], 2));
+        $this->assertTrue(is_not('count', [1], 2));
+
         $this->assertTrue(Arr\is_count_zero([]));
         $this->assertTrue(Arr\is_count_zero(new ArrayObject));
         $this->assertFalse(Arr\is_count_zero([null]));
