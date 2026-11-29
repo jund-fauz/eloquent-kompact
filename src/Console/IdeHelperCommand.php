@@ -60,6 +60,7 @@ final class IdeHelperCommand extends Command
     protected const string MixinNamespace = 'EloquentKompact\IdeHelper';
     protected const string MixinPrefix = '_EK_';
     protected const string BlueprintMixin = 'EloquentKompact\IdeHelper\_EK_Blueprint';
+    protected const string BuilderMixin = 'EloquentKompact\IdeHelper\_EK_Builder';
     protected const array RelationClasses = [
         'belongsTo' => BelongsTo::class,
         'belongsToMany' => BelongsToMany::class,
@@ -83,7 +84,9 @@ final class IdeHelperCommand extends Command
         $models = $this->models();
         $blocks = [
             $this->renderBlueprintMixin(),
-            $this->renderBlueprintPhpStormStub()
+            $this->renderBlueprintPhpStormStub(),
+            $this->renderBuilderMixin(),
+            $this->renderBuilderPhpStormStub()
         ];
         $mixins = [];
 
@@ -106,6 +109,10 @@ final class IdeHelperCommand extends Command
             [
                 'classFqn' => concat(NAMESPACE_DELIMITER, BaseBlueprint::class),
                 'mixinFqn' => concat(NAMESPACE_DELIMITER, self::BlueprintMixin)
+            ],
+            [
+                'classFqn' => concat(NAMESPACE_DELIMITER, Builder::class),
+                'mixinFqn' => concat(NAMESPACE_DELIMITER, self::BuilderMixin)
             ],
             ...$mixins
         ]);
@@ -538,6 +545,42 @@ final class IdeHelperCommand extends Command
             concat(self::Indentation, ' * @mixin \\', self::BlueprintMixin),
             concat(self::Indentation, ' */'),
             concat(self::Indentation, 'class Blueprint {}'),
+            '}'
+        );
+    }
+
+    /**
+     * Renders autocomplete methods for the safe bulk macros registered on Eloquent's builder.
+     *
+     * @return string
+     */
+    protected function renderBuilderMixin(): string
+    {
+        return write_line(
+            word_concat('namespace', str('before_last', self::BuilderMixin, '\\'), '{'),
+            concat(self::Indentation, '/**'),
+            concat(self::Indentation, ' * @method int safeUpdate(array<string, mixed> $attributes, int $chunkSize = 200)'),
+            concat(self::Indentation, ' * @method int safeDelete(int $chunkSize = 200)'),
+            concat(self::Indentation, ' * @method array<int, \\', Model::class, '> safeCreate(array<int, array<string, mixed>> $rows)'),
+            concat(self::Indentation, ' */'),
+            concat(self::Indentation, 'class _EK_Builder {}'),
+            '}'
+        );
+    }
+
+    /**
+     * Renders a PhpStorm stub that exposes safe bulk builder macros on Eloquent's builder.
+     *
+     * @return string
+     */
+    protected function renderBuilderPhpStormStub(): string
+    {
+        return write_line(
+            'namespace Illuminate\\Database\\Eloquent {',
+            concat(self::Indentation, '/**'),
+            concat(self::Indentation, ' * @mixin \\', self::BuilderMixin),
+            concat(self::Indentation, ' */'),
+            concat(self::Indentation, 'class Builder {}'),
             '}'
         );
     }

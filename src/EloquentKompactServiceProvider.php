@@ -3,6 +3,7 @@
 namespace JundFauz\EloquentKompact;
 
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
@@ -51,7 +52,49 @@ class EloquentKompactServiceProvider extends ServiceProvider
         $this->publish();
         $this->configureArtisan();
         $this->configureMorphMap();
+        $this->configureSafeBulkProcess();
         $this->eventListener();
+    }
+
+    /**
+     * Registers the `safeUpdate`, `safeDelete` and `safeCreate` Eloquent builder macros, which run bulk operations
+     * model by model so that model events and observers are still fired.
+     *
+     * @return void
+     */
+    protected function configureSafeBulkProcess(): void
+    {
+        Builder::macro('safeUpdate', function (array $attributes, int $chunkSize = 200): int {
+            $count = 0;
+
+            $this->chunkById($chunkSize, function ($models) use ($attributes, &$count) {
+                foreach ($models as $model) {
+                    if ($model->update($attributes)) {
+                        $count++;
+                    }
+                }
+            });
+
+            return $count;
+        });
+
+        Builder::macro('safeDelete', function (int $chunkSize = 200): int {
+            $count = 0;
+
+            $this->chunkById($chunkSize, function ($models) use (&$count) {
+                foreach ($models as $model) {
+                    if ($model->delete()) {
+                        $count++;
+                    }
+                }
+            });
+
+            return $count;
+        });
+
+        Builder::macro('safeCreate', function (array $rows): array {
+            return array_map(fn (array $row): Model => $this->create($row), $rows);
+        });
     }
 
     /**

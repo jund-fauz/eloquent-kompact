@@ -113,6 +113,12 @@ class IdeHelperCommandRunTest extends TestCase
         }
         $this->assertStringContainsString('namespace Illuminate\\Database\\Schema {', $this->helperFile());
         $this->assertStringContainsString('@mixin \\EloquentKompact\\IdeHelper\\_EK_Blueprint', $this->helperFile());
+        $this->assertStringContainsString('class _EK_Builder {}', $this->helperFile());
+        $this->assertStringContainsString('@method int safeUpdate(array<string, mixed> $attributes, int $chunkSize = 200)', $this->helperFile());
+        $this->assertStringContainsString('@method int safeDelete(int $chunkSize = 200)', $this->helperFile());
+        $this->assertStringContainsString('@method array<int, \\Illuminate\\Database\\Eloquent\\Model> safeCreate(array<int, array<string, mixed>> $rows)', $this->helperFile());
+        $this->assertStringContainsString('namespace Illuminate\\Database\\Eloquent {', $this->helperFile());
+        $this->assertStringContainsString('@mixin \\EloquentKompact\\IdeHelper\\_EK_Builder', $this->helperFile());
     }
 
     #[Test]
@@ -206,7 +212,11 @@ class IdeHelperCommandRunTest extends TestCase
             ['classFqn' => '\\Illuminate\\Database\\Schema\\Blueprint', 'mixinFqn' => '\\EloquentKompact\\IdeHelper\\_EK_Blueprint'],
             $json['helperCode']['classMixins'],
         );
-        $this->assertCount(5, $json['helperCode']['classMixins']);
+        $this->assertContains(
+            ['classFqn' => '\\Illuminate\\Database\\Eloquent\\Builder', 'mixinFqn' => '\\EloquentKompact\\IdeHelper\\_EK_Builder'],
+            $json['helperCode']['classMixins'],
+        );
+        $this->assertCount(6, $json['helperCode']['classMixins']);
     }
 
     #[Test]
@@ -230,7 +240,7 @@ class IdeHelperCommandRunTest extends TestCase
         $this->assertTrue($json['other']);
         $this->assertSame($other, $mixins[0]);
         $this->assertNotContains($old, $mixins);
-        $this->assertCount(6, $mixins);
+        $this->assertCount(7, $mixins);
     }
 
     #[Test]
@@ -243,9 +253,11 @@ class IdeHelperCommandRunTest extends TestCase
             ->assertSuccessful();
 
         $this->assertStringContainsString('class _EK_Blueprint {}', $this->helperFile());
+        $this->assertStringContainsString('class _EK_Builder {}', $this->helperFile());
         $this->assertStringNotContainsString('class _EK_Writer {}', $this->helperFile());
         $this->assertSame([
             ['classFqn' => '\\Illuminate\\Database\\Schema\\Blueprint', 'mixinFqn' => '\\EloquentKompact\\IdeHelper\\_EK_Blueprint'],
+            ['classFqn' => '\\Illuminate\\Database\\Eloquent\\Builder', 'mixinFqn' => '\\EloquentKompact\\IdeHelper\\_EK_Builder'],
         ], $this->ideJson()['helperCode']['classMixins']);
     }
 
