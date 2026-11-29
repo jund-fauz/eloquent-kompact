@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-11-29
+
+### Added
+
+- `safeUpdate()`, `safeDelete()` and `safeCreate()` Eloquent builder macros, registered automatically by the service provider so bulk operations fire model events and observers. Use `safeCreate()` to insert many rows through Eloquent while retaining per-model events and observers; PhpStorm and Laravel Idea autocomplete is available via `make:ide-helper`.
+- `matches()` helper for evaluating multiple `same_with()` / `not_same_with()` comparison payloads at once.
+- `Compare\is()` strict identity helper in `JundFauz\EloquentKompact\Compare`, also resolvable by name (`'is'` / `'not_is'`) in dynamic check helpers.
+- `Array\is_count()` helper for checking whether an array or `Countable` has an exact item count.
+
+### Documentation
+
+- Documented `safeUpdate()`, `safeDelete()`, `safeCreate()`, `matches()`, `Compare\is()` and `Array\is_count()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added coverage for `safeUpdate()`, `safeDelete()`, `safeCreate()`, their generated IDE helper entries, `matches()`, `Compare\is()` and `Array\is_count()`.
+
 ## [3.1.2] - 2026-11-28
 
 ### Fixed
@@ -2865,7 +2882,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.1.2...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.1.2...v3.2.0
 [3.1.2]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.1.1...v3.1.2
 [3.1.1]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.0.0...v3.1.0
