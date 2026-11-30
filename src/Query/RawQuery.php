@@ -488,6 +488,28 @@ class RawQuery extends Builder implements Expression
     }
 
     /**
+     * Prefix the current table expression with `ALTER TABLE`.
+     *
+     * @return static
+     */
+    public function alter(): static
+    {
+        return $this->set("ALTER TABLE $this");
+    }
+
+    /**
+     * Append a named `CHECK` constraint to the current table expression.
+     *
+     * @param string $constraintName
+     * @param string|self $condition
+     * @return static
+     */
+    public function addConstraint(string $constraintName, string|self $condition): static
+    {
+        return $this->set("$this ADD CONSTRAINT $constraintName CHECK ($condition)");
+    }
+
+    /**
      * Convert the current raw query expression into a Kompact `Str` instance.
      *
      * @return Str

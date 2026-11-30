@@ -36,6 +36,11 @@ class RawQueryTest extends TestCase
         yield 'sum' => [RawQuery::create('price')->sum(), 'SUM(price)'];
         yield 'max' => [RawQuery::create('price')->max(), 'MAX(price)'];
         yield 'count' => [RawQuery::create('id')->count(), 'COUNT(id)'];
+        yield 'alter table' => [RawQuery::create('users')->alter(), 'ALTER TABLE users'];
+        yield 'add check constraint' => [
+            RawQuery::create('users')->alter()->addConstraint('users_age_check', RawQuery::create('age')->compare('18', Operator::MoreThanOrSame)),
+            'ALTER TABLE users ADD CONSTRAINT users_age_check CHECK (age >= 18)',
+        ];
 
         yield 'plus' => [RawQuery::create('price')->plus('tax', 'shipping'), 'price + tax + shipping'];
         yield 'plus from empty' => [RawQuery::create()->plus('tax', 'shipping'), 'tax + shipping'];
