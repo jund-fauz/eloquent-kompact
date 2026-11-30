@@ -707,7 +707,7 @@ Dynamic relations are not methods, so IDEs cannot see them. Generate a helper fi
 php artisan make:ide-helper
 ```
 
-It writes `_ide_helper_kompact.php` (`@property-read` and `@method` for every dynamic relation of the models directly in `path.model` that use `AutoRelation`, plus stubs and mixins for the [`Schema\Blueprint`](#schemablueprint) helpers and safe bulk [`Builder`](#builder) macros) and registers them as class mixins in `ide.json` for Laravel Idea. Each mixin is a `_EK_`-prefixed class inside `EloquentKompact\IdeHelper`, e.g. `EloquentKompact\IdeHelper\App\Models\_EK_User` for `App\Models\User`, so it never shows up as a second `User` class. Other `classMixins` entries in `ide.json` are kept.
+It writes `_ide_helper_kompact.php` (`@property-read` and `@method` for every dynamic relation of the models directly in `path.model` that use `AutoRelation`, plus stubs and mixins for the [`Schema\Blueprint`](#schemablueprint) helpers and safe bulk [`Builder`](#builder) macros). Dynamic relation mixins are registered in `ide.json` for Laravel Idea. Blueprint and builder mixins are exposed directly by the generated stubs, avoiding duplicate registrations. Each mixin is a `_EK_`-prefixed class inside `EloquentKompact\IdeHelper`, e.g. `EloquentKompact\IdeHelper\App\Models\_EK_User` for `App\Models\User`, so it never shows up as a second `User` class. Other `classMixins` entries in `ide.json` are kept.
 
 When the related model uses its own builder, such as [`Model\Builder`](#builder) on a `KompactModel`, the `@method` of the relation also returns that builder, so its methods are suggested after `$post->comments()`.
 
@@ -860,6 +860,18 @@ Methods with several operands (`plus`, `minus`, `multiply`, `divide`, `concat`, 
 RawQuery::create('price')->plus('tax', 'shipping')->build(); // price + tax + shipping
 RawQuery::create()->plus('tax', 'shipping')->build();        // tax + shipping
 ```
+
+Use `alter()` and `addConstraint()` to build an `ALTER TABLE ... ADD CONSTRAINT ... CHECK (...)` expression:
+
+```php
+RawQuery::create('users')
+    ->alter()
+    ->addConstraint('users_age_check', RawQuery::create('age')->compare('18', Operator::MoreThanOrSame))
+    ->build();
+// ALTER TABLE users ADD CONSTRAINT users_age_check CHECK (age >= 18)
+```
+
+These methods insert table names, constraint names and string conditions as written. Pass trusted SQL only, and check that your database supports the generated DDL syntax.
 
 Every chained method returns a **new** `RawQuery` and leaves the original unchanged, so one base can be reused:
 

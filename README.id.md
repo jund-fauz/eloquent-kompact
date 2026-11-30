@@ -707,7 +707,7 @@ Relasi dinamis bukan method, jadi IDE tidak bisa melihatnya. Generate file helpe
 php artisan make:ide-helper
 ```
 
-Command ini menulis `_ide_helper_kompact.php` (`@property-read` dan `@method` untuk setiap relasi dinamis dari model yang langsung berada di `path.model` dan memakai `AutoRelation`, beserta stub dan mixin untuk helper [`Schema\Blueprint`](#schemablueprint) dan macro safe bulk [`Builder`](#builder)) lalu mendaftarkannya sebagai class mixin di `ide.json` untuk Laravel Idea. Setiap mixin adalah class berawalan `_EK_` di dalam `EloquentKompact\IdeHelper`, misalnya `EloquentKompact\IdeHelper\App\Models\_EK_User` untuk `App\Models\User`, jadi tidak pernah muncul sebagai class `User` kedua. Entri `classMixins` lain di `ide.json` tetap dipertahankan.
+Command ini menulis `_ide_helper_kompact.php` (`@property-read` dan `@method` untuk setiap relasi dinamis dari model yang langsung berada di `path.model` dan memakai `AutoRelation`, beserta stub dan mixin untuk helper [`Schema\Blueprint`](#schemablueprint) dan macro safe bulk [`Builder`](#builder)). Mixin relasi dinamis didaftarkan di `ide.json` untuk Laravel Idea. Mixin blueprint dan builder langsung diekspos oleh stub yang dihasilkan agar tidak terdaftar dua kali. Setiap mixin adalah class berawalan `_EK_` di dalam `EloquentKompact\IdeHelper`, misalnya `EloquentKompact\IdeHelper\App\Models\_EK_User` untuk `App\Models\User`, jadi tidak pernah muncul sebagai class `User` kedua. Entri `classMixins` lain di `ide.json` tetap dipertahankan.
 
 Kalau model terkait memakai builder-nya sendiri, seperti [`Model\Builder`](#builder) pada `KompactModel`, `@method` relasinya juga mengembalikan builder itu, jadi method-method-nya disarankan setelah `$post->comments()`.
 
@@ -860,6 +860,18 @@ Method dengan beberapa operand (`plus`, `minus`, `multiply`, `divide`, `concat`,
 RawQuery::create('price')->plus('tax', 'shipping')->build(); // price + tax + shipping
 RawQuery::create()->plus('tax', 'shipping')->build();        // tax + shipping
 ```
+
+Gunakan `alter()` dan `addConstraint()` untuk menyusun ekspresi `ALTER TABLE ... ADD CONSTRAINT ... CHECK (...)`:
+
+```php
+RawQuery::create('users')
+    ->alter()
+    ->addConstraint('users_age_check', RawQuery::create('age')->compare('18', Operator::MoreThanOrSame))
+    ->build();
+// ALTER TABLE users ADD CONSTRAINT users_age_check CHECK (age >= 18)
+```
+
+Method ini memasukkan nama tabel, nama constraint, dan kondisi string apa adanya. Hanya berikan SQL tepercaya, dan pastikan database mendukung sintaks DDL yang dihasilkan.
 
 Setiap method dalam chain mengembalikan `RawQuery` **baru** dan tidak mengubah yang asli, jadi satu base bisa dipakai ulang:
 
