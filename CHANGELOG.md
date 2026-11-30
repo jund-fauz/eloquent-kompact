@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-11-30
+
+### Added
+
+- `RawQuery::alter()` and `addConstraint()` for building `ALTER TABLE ... ADD CONSTRAINT ... CHECK (...)` expressions.
+
+### Fixed
+
+- Prevent duplicate Blueprint and Builder autocomplete entries by registering their generated stubs only once; `ide.json` now contains only dynamic relation mixins.
+
+### Documentation
+
+- Documented the new `RawQuery` DDL methods in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added `RawQuery` DDL expression coverage and updated IDE helper expectations to use the current Artisan command name.
+
 ## [3.2.0] - 2026-11-29
 
 ### Added
@@ -2882,7 +2900,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.1.2...v3.2.0
 [3.1.2]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.1.1...v3.1.2
 [3.1.1]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.1.0...v3.1.1
