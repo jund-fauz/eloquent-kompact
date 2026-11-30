@@ -12,6 +12,7 @@ use JundFauz\EloquentKompact\Internal\Database\Driver;
 use function JundFauz\EloquentKompact\Array\wrap;
 use function JundFauz\EloquentKompact\is_not_null;
 use function JundFauz\EloquentKompact\String\concat;
+use function JundFauz\EloquentKompact\word_concat;
 
 /**
  * Fluent cross-driver SQL expression builder.
@@ -101,14 +102,56 @@ class RawQuery extends Builder implements Expression
     }
 
     /**
-     * Combine the current expression with another condition using `AND`.
+     * Optionally wrap an expression in parentheses.
      *
-     * @param string $otherColumn
+     * @param string|self $payload
+     * @param bool $wrap
+     * @return string
+     */
+    private function wrapDynamically(string|self $payload, bool $wrap): string
+    {
+        return $wrap ? "($payload)" : $payload;
+    }
+
+    /**
+     * Combine this expression and another condition with a logical operator.
+     *
+     * @param string $logic
+     * @param string|self $other
+     * @param bool $wrap
      * @return static
      */
-    public function and(string $otherColumn): static
+    private function mergeConditions(string $logic, string|self $other, bool $wrap): static
     {
-        return $this->set("$this AND $otherColumn");
+        return $this->set(word_concat(
+            $this->wrapDynamically($this, $wrap),
+            $logic,
+            $this->wrapDynamically($other, $wrap)
+        ));
+    }
+
+    /**
+     * Combine the current expression with another condition using `AND`.
+     *
+     * @param string|static $other
+     * @param bool $wrap
+     * @return static
+     */
+    public function and(string|self $other, bool $wrap = false): static
+    {
+        return $this->mergeConditions('AND', $other, $wrap);
+    }
+
+    /**
+     * Combine the current expression with another condition using `OR`.
+     *
+     * @param string|static $other
+     * @param bool $wrap
+     * @return static
+     */
+    public function or(string|self $other, bool $wrap = false): static
+    {
+        return $this->mergeConditions('OR', $other, $wrap);
     }
 
     /**

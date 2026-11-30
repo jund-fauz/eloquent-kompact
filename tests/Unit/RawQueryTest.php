@@ -32,6 +32,13 @@ class RawQueryTest extends TestCase
         yield 'isZeroOrNull many' => [RawQuery::create('a')->isZeroOrNull('b'), 'a = 0 OR a IS NULL OR b = 0 OR b IS NULL'];
         yield 'and' => [RawQuery::create('a = 1')->and('b = 2'), 'a = 1 AND b = 2'];
         yield 'and chained' => [RawQuery::create('a = 1')->and('b = 2')->and('c = 3'), 'a = 1 AND b = 2 AND c = 3'];
+        yield 'and wraps conditions' => [RawQuery::create('a = 1')->and('b = 2', true), '(a = 1) AND (b = 2)'];
+        yield 'or' => [RawQuery::create('a = 1')->or('b = 2'), 'a = 1 OR b = 2'];
+        yield 'or with builder and wrapping' => [RawQuery::create('a = 1')->or(RawQuery::create('b = 2'), true), '(a = 1) OR (b = 2)'];
+        yield 'logical operators preserve grouping' => [
+            RawQuery::create('a = 1')->and('b = 2', true)->or('c = 3', true),
+            '((a = 1) AND (b = 2)) OR (c = 3)',
+        ];
         yield 'wrap' => [RawQuery::create('a + b')->wrap(), '(a + b)'];
         yield 'sum' => [RawQuery::create('price')->sum(), 'SUM(price)'];
         yield 'max' => [RawQuery::create('price')->max(), 'MAX(price)'];
