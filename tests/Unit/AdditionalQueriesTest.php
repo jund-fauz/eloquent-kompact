@@ -689,6 +689,18 @@ class AdditionalQueriesTest extends TestCase
         $this->assertTrue($model->sameWithOther($other, 'tags'));
     }
 
+    #[Test]
+    public function it_returns_options_keyed_by_id_or_a_custom_column(): void
+    {
+        $this->createWhereInRelationTables();
+
+        $this->assertSame([1 => 'a', 2 => 'b', 3 => 'c'], WhereInAuthor::options('name'));
+        $this->assertSame(['a' => 1, 'b' => 2, 'c' => 3], WhereInAuthor::options('id', 'name'));
+
+        DB::table('authors')->truncate();
+        $this->assertSame([], WhereInAuthor::options('name'));
+    }
+
     private function createCopyTables(): void
     {
         Schema::create('copy_orders', function (Blueprint $table) {

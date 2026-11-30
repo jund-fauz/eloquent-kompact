@@ -740,4 +740,17 @@ trait AdditionalQueries
         }
         return $result->value('id');
     }
+
+    /**
+     * Associative array of `[$primaryKeyColumn => $columnToShow]` from the model's table.
+     *
+     * @param string $columnToShow
+     * @param string $primaryKeyColumn
+     * @return array<int|string, mixed>
+     * @final
+     */
+    public static function options(string $columnToShow, string $primaryKeyColumn = 'id'): array
+    {
+        return static::pluck($columnToShow, $primaryKeyColumn)->toArray();
+    }
 }
