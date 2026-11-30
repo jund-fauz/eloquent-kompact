@@ -861,6 +861,16 @@ RawQuery::create('price')->plus('tax', 'shipping')->build(); // price + tax + sh
 RawQuery::create()->plus('tax', 'shipping')->build();        // tax + shipping
 ```
 
+Gabungkan kondisi dengan `and()` dan `or()`. Argumen kedua opsional membungkus kedua sisi dengan tanda kurung saat prioritas SQL perlu dibuat eksplisit:
+
+```php
+RawQuery::create('a = 1')->and('b = 2')->or('c = 3')->build();
+// a = 1 AND b = 2 OR c = 3
+
+RawQuery::create('a = 1')->and('b = 2', true)->or('c = 3', true)->build();
+// ((a = 1) AND (b = 2)) OR (c = 3)
+```
+
 Gunakan `alter()` dan `addConstraint()` untuk menyusun ekspresi `ALTER TABLE ... ADD CONSTRAINT ... CHECK (...)`:
 
 ```php

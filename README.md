@@ -861,6 +861,16 @@ RawQuery::create('price')->plus('tax', 'shipping')->build(); // price + tax + sh
 RawQuery::create()->plus('tax', 'shipping')->build();        // tax + shipping
 ```
 
+Combine conditions with `and()` and `or()`. The optional second argument wraps both sides in parentheses when SQL precedence needs to be explicit:
+
+```php
+RawQuery::create('a = 1')->and('b = 2')->or('c = 3')->build();
+// a = 1 AND b = 2 OR c = 3
+
+RawQuery::create('a = 1')->and('b = 2', true)->or('c = 3', true)->build();
+// ((a = 1) AND (b = 2)) OR (c = 3)
+```
+
 Use `alter()` and `addConstraint()` to build an `ALTER TABLE ... ADD CONSTRAINT ... CHECK (...)` expression:
 
 ```php
