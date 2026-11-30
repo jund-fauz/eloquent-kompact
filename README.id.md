@@ -554,6 +554,10 @@ $order->isAnyNot('filled', 'status', 'note');   // satu cek, false untuk setidak
 // id dari baris acak, atau null kalau tidak ada
 Order::randomId();
 Order::randomId('status', 'paid'); // argumen untuk where()
+
+// Array asosiatif [key => value] dari tabel (default key 'id')
+Order::options('number');          // [1 => 'ORD-001', ...]
+Order::options('number', 'code');  // ['A1' => 'ORD-001', ...]
 ```
 
 `isBlank()` memakai `blank()` dari Laravel, jadi `null`, string kosong (juga `'   '`) dan array kosong dihitung blank, sedangkan `0`, `'0'` dan `false` tidak. `isFilled()` memakai `filled()`, kebalikannya.
