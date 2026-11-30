@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-11-30
+
+### Added
+
+- `AdditionalQueries::options()` static helper returning a `[$primaryKeyColumn => $columnToShow]` associative array (keyed by `'id'` by default).
+
+### Documentation
+
+- Documented `options()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added coverage for `AdditionalQueries::options()` with default `'id'` key, custom key column, and empty tables.
+
 ## [3.4.0] - 2026-11-30
 
 ### Added
@@ -2914,7 +2928,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.4.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.5.0...HEAD
+[3.5.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.1.2...v3.2.0
