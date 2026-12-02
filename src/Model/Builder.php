@@ -7,22 +7,23 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use JundFauz\EloquentKompact\Builder\Collection;
 use JundFauz\EloquentKompact\Column\ColumnCreator;
+use function JundFauz\EloquentKompact\Array\get;
 
 class Builder extends LBuilder
 {
     /**
      * Constrains each given column to equal its value on `$other`.
      *
-     * @param Model $other
+     * @param Model|array $other
      * @param string ...$columns
      * @return static
      * @final
      */
-    public function whereSameWith(Model $other, ...$columns): static
+    public function whereSameWith(Model|array $other, ...$columns): static
     {
         return $this->callScope(function (LBuilder $query) use ($other, $columns) {
             foreach ($columns as $column) {
-                $query->where($column, $other->{$column});
+                $query->where($column, $other instanceof Model ? $other->{$column} : get($other[$column]));
             }
         });
     }

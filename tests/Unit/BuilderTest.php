@@ -46,6 +46,7 @@ class BuilderTest extends TestCase
     {
         return [
             'whereSameWith' => [fn (Builder $query) => $query->whereSameWith((new BuilderTestPost)->forceFill(['c' => 9]), 'c')],
+            'whereSameWith (array)' => [fn (Builder $query) => $query->whereSameWith(['c' => 9], 'c')],
             'whereMorphType' => [fn (Builder $query) => $query->whereMorphType('m', BuilderTestPost::class)],
             'whereMorphTypeNot' => [fn (Builder $query) => $query->whereMorphTypeNot('m', 'x')],
             'whereInRelation' => [fn (Builder $query) => $query->whereInRelation('kids', 'name', ['k'])],
@@ -95,6 +96,16 @@ class BuilderTest extends TestCase
         $kids = BuilderTestPost::find(2)->ownKids()->whereSameWith((new BuilderTestKid)->forceFill(['name' => 'k']), 'name');
 
         $this->assertSame(1, $kids->count());
+    }
+
+    #[Test]
+    public function it_filters_where_same_with_an_array(): void
+    {
+        $this->assertSame([2], BuilderTestPost::whereSameWith(['b' => 1, 'c' => 9], 'b', 'c')->pluck('id')->all());
+
+        DB::table('builder_posts')->insert(['a' => 0, 'b' => 0, 'c' => 0, 'm_type' => null]);
+
+        $this->assertSame([4], BuilderTestPost::whereSameWith([], 'm_type')->pluck('id')->all());
     }
 
     #[Test]
