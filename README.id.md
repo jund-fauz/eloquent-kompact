@@ -593,6 +593,13 @@ Order::whereInRelation('items', 'status', ['paid', 'sent'])->get();
 
 // Builder\Collection alih-alih Collection milik Laravel
 Order::pluck('status');
+
+// Gabungkan array asosiatif tak kosong dan update record yang cocok (mengembalikan false jika kosong atau ada list)
+Order::where('status', 'pending')->updateMany($data, ['status' => 'paid']);
+
+// Array asosiatif [primaryKey => columnToShow] dari query
+Order::where('status', 'paid')->options('number');          // [1 => 'ORD-001', ...]
+Order::where('status', 'paid')->options('number', 'code');  // ['A1' => 'ORD-001', ...]
 ```
 
 > **Catatan:** model yang hanya memakai trait harus mengisi `protected static string $builder = Builder::class;` sendiri, begitu juga model terkait saat method ini dipanggil pada relasi. Tanpa itu **tidak ada error**: Laravel membaca pemanggilannya sebagai dynamic where, jadi `whereSameWith($other, 'id')` menjadi `where same_with = ...`.

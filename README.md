@@ -593,6 +593,13 @@ Order::whereInRelation('items', 'status', ['paid', 'sent'])->get();
 
 // A Builder\Collection instead of Laravel's Collection
 Order::pluck('status');
+
+// Merge non-empty associative arrays and update matching records (returns false if empty or any entry is a list)
+Order::where('status', 'pending')->updateMany($data, ['status' => 'paid']);
+
+// Associative array of [primaryKey => columnToShow] from the query
+Order::where('status', 'paid')->options('number');          // [1 => 'ORD-001', ...]
+Order::where('status', 'paid')->options('number', 'code');  // ['A1' => 'ORD-001', ...]
 ```
 
 > **Note:** a model that only uses a trait has to set `protected static string $builder = Builder::class;` itself, and so does the related model when these methods are called on a relation. Without it there is **no error**: Laravel reads the call as a dynamic where, so `whereSameWith($other, 'id')` becomes `where same_with = ...`.
