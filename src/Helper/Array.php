@@ -87,7 +87,9 @@ function pull(array &$array, string ...$keys): mixed
 function pull_list(array &$array, string ...$keys): mixed
 {
     $result = pull($array, ...$keys);
-    return count($keys) > 1 ? array_values($result) : $result;
+    return is_count_many($keys)
+        ? array_values($result)
+        : $result;
 }
 
 /**
@@ -184,7 +186,9 @@ function key_values(array $array): array
  */
 function normalize(array $data): mixed
 {
-    return count($data) === 1 ? $data[0] : $data;
+    return is_count_one($data)
+        ? $data[0]
+        : $data;
 }
 
 /**
@@ -249,13 +253,13 @@ function get_array_list(array $from): array
  * Key => value of the given keys, null for a missing key; a named argument renames the key, e.g. compact($array, x: 'b')
  *
  * @param array $array
- * @param string ...$keys
+ * @param string|array ...$keys
  * @return array
  */
-function compact(array $array, string ...$keys): array
+function compact(array $array, string|array ...$keys): array
 {
     $results = [];
-    foreach ($keys as $key => $keyValue) {
+    foreach (merge_mixed($keys) as $key => $keyValue) {
         $results[is_string($key) ? $key : $keyValue] = get($array[$keyValue]);
     }
     return $results;
@@ -265,13 +269,13 @@ function compact(array $array, string ...$keys): array
  * compact(), also removing the keys from the array
  *
  * @param array $array
- * @param string ...$keys
+ * @param string|array ...$keys
  * @return array
  */
-function compact_and_unset(array &$array, string ...$keys): array
+function compact_and_unset(array &$array, string|array ...$keys): array
 {
     $result = [];
-    foreach ($keys as $key => $keyValue) {
+    foreach (merge_mixed($keys) as $key => $keyValue) {
         if (is_string($key)) {
             $result[$key] = get($array[$keyValue]);
         } else {

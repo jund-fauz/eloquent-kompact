@@ -1047,12 +1047,15 @@ class FunctionsTest extends TestCase
     #[Test]
     public function it_compacts_an_array(): void
     {
-        $array = ['a' => 1, 'b' => 2];
+        $array = ['a' => 1, 'b' => 2, 'c' => 3];
 
-        $this->assertSame(['a' => 1, 'c' => null], Arr\compact($array, 'a', 'c'));
+        $this->assertSame(['a' => 1, 'd' => null], Arr\compact($array, 'a', 'd'));
         $this->assertSame(['a' => 1, 'x' => 2], Arr\compact($array, 'a', x: 'b'));
+        $this->assertSame(['a' => 1, 'b' => 2], Arr\compact($array, ['a', 'b']));
+        $this->assertSame(['x' => 1, 'y' => 2], Arr\compact($array, ['x' => 'a', 'y' => 'b']));
+        $this->assertSame(['a' => 1, 'x' => 2, 'y' => 3], Arr\compact($array, ['a', 'x' => 'b'], y: 'c'));
         $this->assertSame([], Arr\compact($array));
-        $this->assertSame(['a' => 1, 'b' => 2], $array);
+        $this->assertSame(['a' => 1, 'b' => 2, 'c' => 3], $array);
     }
 
     #[Test]
@@ -1064,6 +1067,14 @@ class FunctionsTest extends TestCase
 
         $array = ['a' => 1, 'b' => 2, 'c' => 3];
         $this->assertSame(['a' => 1, 'y' => 2], Arr\compact_and_unset($array, 'a', y: 'b'));
+        $this->assertSame(['c' => 3], $array);
+
+        $array = ['a' => 1, 'b' => 2, 'c' => 3];
+        $this->assertSame(['a' => 1, 'x' => 2], Arr\compact_and_unset($array, ['a', 'x' => 'b']));
+        $this->assertSame(['c' => 3], $array);
+
+        $array = ['a' => 1, 'b' => 2, 'c' => 3];
+        $this->assertSame(['a' => 1, 'y' => 2], Arr\compact_and_unset($array, ['a'], y: 'b'));
         $this->assertSame(['c' => 3], $array);
 
         $array = ['a' => 1];
