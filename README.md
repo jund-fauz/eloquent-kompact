@@ -581,7 +581,7 @@ Order::options('number', 'code');  // ['A1' => 'ORD-001', ...]
 `KompactModel`, `KompactUser` and `KompactPivot` use `JundFauz\EloquentKompact\Model\Builder`, which extends Eloquent's `Builder`:
 
 ```php
-// where() on several columns, with the values taken from another model
+// where() on several columns, with the values taken from another model or an array
 Order::whereSameWith($otherOrder, 'tenant_id', 'branch_id')->get();
 
 // where() on a morph type column, using the morph alias of the class if there is one
@@ -1285,7 +1285,7 @@ In `JundFauz\EloquentKompact\Array`.
 | `compact($array, ...$keys)` | `[key => value]` for the given keys of the array, `null` for a missing one; a named argument is an alias: `compact($data, 'a', x: 'b')` → `['a' => …, 'x' => $data['b']]` |
 | `compact_and_unset(&$array, ...$keys)` | `compact()` that also unsets the given keys from the array. The array is taken by reference, so it has to be a variable |
 | `assign_as($value, ...$keys)` | `[key => value]` with the same value for every key, e.g. `assign_as(1, 'a', 'b')` → `['a' => 1, 'b' => 1]`; `[]` without keys |
-| `map($callback, $array)` | `array_map()` that also passes the key: `map(fn ($value, $key) => "$key=$value", $array)`. The result is a list |
+| `map($array, $callback)` | `array_map()` that also passes the key: `map($array, fn ($value, $key) => "$key=$value")`. The result is a list. Also accepts the legacy `map($callback, $array)` order |
 | `flat(&$array)` | Flattens the array in place |
 | `wrap($value)` | Laravel's `Arr::wrap()`: the value as an array, `[]` for `null` |
 | `simple_wrap($value)` | The value as an array when it is not one, keeping `[null]` for `null` |

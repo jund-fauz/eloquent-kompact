@@ -581,7 +581,7 @@ Order::options('number', 'code');  // ['A1' => 'ORD-001', ...]
 `KompactModel`, `KompactUser` dan `KompactPivot` memakai `JundFauz\EloquentKompact\Model\Builder`, yang meng-extend `Builder` milik Eloquent:
 
 ```php
-// where() pada beberapa kolom, dengan nilai diambil dari model lain
+// where() pada beberapa kolom, dengan nilai diambil dari model lain atau array
 Order::whereSameWith($otherOrder, 'tenant_id', 'branch_id')->get();
 
 // where() pada kolom morph type, memakai morph alias class-nya kalau ada
@@ -1285,7 +1285,7 @@ Di `JundFauz\EloquentKompact\Array`.
 | `compact($array, ...$keys)` | `[key => nilai]` untuk key-key array yang diberikan, `null` untuk yang tidak ada; named argument menjadi alias: `compact($data, 'a', x: 'b')` → `['a' => …, 'x' => $data['b']]` |
 | `compact_and_unset(&$array, ...$keys)` | `compact()` yang juga meng-unset key-key yang diberikan dari array. Array-nya diambil by reference, jadi harus berupa variabel |
 | `assign_as($value, ...$keys)` | `[key => value]` dengan nilai yang sama untuk setiap key, misalnya `assign_as(1, 'a', 'b')` → `['a' => 1, 'b' => 1]`; `[]` tanpa key |
-| `map($callback, $array)` | `array_map()` yang juga memberikan key: `map(fn ($value, $key) => "$key=$value", $array)`. Hasilnya berupa list |
+| `map($array, $callback)` | `array_map()` yang juga memberikan key: `map($array, fn ($value, $key) => "$key=$value")`. Hasilnya berupa list. Juga menerima urutan lama `map($callback, $array)` |
 | `flat(&$array)` | Meratakan array di tempat |
 | `wrap($value)` | `Arr::wrap()` Laravel: nilainya sebagai array, `[]` untuk `null` |
 | `simple_wrap($value)` | Nilainya sebagai array kalau bukan array, tetap `[null]` untuk `null` |
