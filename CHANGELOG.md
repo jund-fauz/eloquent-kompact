@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-02
+
+### Changed
+
+- `Array\map()` now accepts arguments in `($array, $callable)` order in addition to the legacy `($callable, $array)` order.
+- `Model\Builder::whereSameWith()` now accepts an `array` in addition to a `Model` (missing keys resolve to `null`).
+
+### Documentation
+
+- Updated `Array\map()` parameter order and `Model\Builder::whereSameWith()` array support documentation in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added coverage for `Array\map()` with `($array, $callable)` order, `null` callbacks, and array callables.
+- Added coverage for `Model\Builder::whereSameWith()` with arrays and missing array keys.
+
 ## [3.5.0] - 2026-11-30
 
 ### Added
@@ -2928,7 +2944,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.5.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.6.0...HEAD
+[3.6.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.2.0...v3.3.0
