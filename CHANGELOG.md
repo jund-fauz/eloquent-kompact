@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-02
+
+### Added
+
+- `Model\Builder::updateMany()` to merge non-empty associative arrays and update matching query records (returns `false` when no data is given or any entry is a list).
+- `Model\Builder::options()` to return a `[$primaryKeyColumn => $columnToShow]` associative array from a query or relation.
+
+### Documentation
+
+- Documented `Model\Builder::updateMany()` and `Model\Builder::options()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added coverage for `Model\Builder::updateMany()` and `Model\Builder::options()` in `BuilderTest`.
+
 ## [3.7.0] - 2026-12-02
 
 ### Changed
@@ -2958,7 +2973,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.7.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.8.0...HEAD
+[3.8.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.4.0...v3.5.0
