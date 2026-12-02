@@ -2,12 +2,16 @@
 
 namespace JundFauz\EloquentKompact\Model;
 
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder as LBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use JundFauz\EloquentKompact\Builder\Collection;
 use JundFauz\EloquentKompact\Column\ColumnCreator;
+use function JundFauz\EloquentKompact\Array\filter_filled;
 use function JundFauz\EloquentKompact\Array\get;
+use function JundFauz\EloquentKompact\Array\is_count_zero;
+use function JundFauz\EloquentKompact\Array\merge_as_array;
 
 class Builder extends LBuilder
 {
@@ -71,12 +75,41 @@ class Builder extends LBuilder
     /**
      * Plucks `$column` values from the query as a Kompact `Builder\Collection`.
      *
-     * @param string|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param string|Expression $column
      * @param string|null $key
      * @return Collection
      */
     public function pluck($column, $key = null): Collection
     {
         return new Collection(parent::pluck($column, $key));
+    }
+
+    /**
+     * Merges non-empty associative attribute arrays and updates matching records; returns false when no data is given or any entry is a list.
+     *
+     * @param array<string, mixed> ...$data
+     * @return bool
+     * @final
+     */
+    public function updateMany(array ...$data): bool
+    {
+        $data = filter_filled($data);
+        if (is_count_zero($data) || array_any($data, fn ($data) => array_is_list($data))) {
+            return false;
+        }
+        return $this->update(merge_as_array(...array_values($data)));
+    }
+
+    /**
+     * Associative array of `[$primaryKeyColumn => $columnToShow]` from the query results.
+     *
+     * @param string $columnToShow
+     * @param string $primaryKeyColumn
+     * @return array<int|string, mixed>
+     * @final
+     */
+    public function options(string $columnToShow, string $primaryKeyColumn = 'id'): array
+    {
+        return $this->pluck($columnToShow, $primaryKeyColumn)->toArray();
     }
 }

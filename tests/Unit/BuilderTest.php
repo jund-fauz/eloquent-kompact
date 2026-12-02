@@ -127,6 +127,54 @@ class BuilderTest extends TestCase
     {
         $this->assertSame(BaseCollection::class, get_class(BuilderTestPost::find(2)->kids()->pluck('name')));
     }
+
+    #[Test]
+    public function it_updates_matching_rows_with_merged_arrays_via_update_many(): void
+    {
+        $this->assertTrue(BuilderTestPost::where('c', 9)->updateMany(['a' => 5], ['b' => 6]));
+        $this->assertSame(
+            [
+                ['id' => 1, 'a' => 1, 'b' => 0],
+                ['id' => 2, 'a' => 5, 'b' => 6],
+                ['id' => 3, 'a' => 5, 'b' => 6],
+            ],
+            DB::table('builder_posts')->orderBy('id')->get(['id', 'a', 'b'])->map(fn ($row) => (array) $row)->all(),
+        );
+
+        // Later array wins and empty arrays are ignored
+        $this->assertTrue(BuilderTestPost::where('id', 1)->updateMany(['a' => 7, 'b' => 8], [], ['a' => 9]));
+        $this->assertSame(['a' => 9, 'b' => 8], (array) DB::table('builder_posts')->where('id', 1)->first(['a', 'b']));
+
+        // Named arguments work and non-matching query returns false
+        $this->assertTrue(BuilderTestPost::where('id', 1)->updateMany(first: ['a' => 10], second: ['b' => 11]));
+        $this->assertSame(['a' => 10, 'b' => 11], (array) DB::table('builder_posts')->where('id', 1)->first(['a', 'b']));
+        $this->assertFalse(BuilderTestPost::where('id', 999)->updateMany(['a' => 1]));
+    }
+
+    #[Test]
+    public function it_returns_false_and_changes_nothing_for_a_list_in_update_many(): void
+    {
+        $this->assertFalse(BuilderTestPost::where('id', 1)->updateMany([7, 8]));
+        $this->assertFalse(BuilderTestPost::where('id', 1)->updateMany(['a' => 5], [7]));
+        $this->assertSame(['a' => 1, 'b' => 0], (array) DB::table('builder_posts')->where('id', 1)->first(['a', 'b']));
+    }
+
+    #[Test]
+    public function it_changes_nothing_without_data_in_update_many(): void
+    {
+        $this->assertFalse(BuilderTestPost::where('id', 1)->updateMany());
+        $this->assertFalse(BuilderTestPost::where('id', 1)->updateMany([]));
+        $this->assertSame(['a' => 1, 'b' => 0], (array) DB::table('builder_posts')->where('id', 1)->first(['a', 'b']));
+    }
+
+    #[Test]
+    public function it_returns_options_from_the_query_and_relations(): void
+    {
+        $this->assertSame([2 => '0', 3 => '0'], BuilderTestPost::where('c', 9)->options('a'));
+        $this->assertSame([0 => 1, 9 => 3], BuilderTestPost::orderBy('id')->options('id', 'c'));
+        $this->assertSame([], BuilderTestPost::where('id', 999)->options('a'));
+        $this->assertSame([1 => 'k'], BuilderTestPost::find(2)->ownKids()->options('name'));
+    }
 }
 
 class BuilderTestPost extends Model
