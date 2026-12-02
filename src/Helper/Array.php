@@ -11,6 +11,11 @@ use JundFauz\EloquentKompact\Builder\Str;
 use function JundFauz\EloquentKompact\cast_as;
 use function JundFauz\EloquentKompact\collect as collect;
 use function JundFauz\EloquentKompact\Compare\is;
+use function JundFauz\EloquentKompact\is_all;
+use function JundFauz\EloquentKompact\is_all_of;
+use function JundFauz\EloquentKompact\is_any;
+use function JundFauz\EloquentKompact\is_any_of;
+use function JundFauz\EloquentKompact\is_not;
 use function JundFauz\EloquentKompact\is_not_null;
 
 /**
@@ -27,12 +32,15 @@ function flat(array &$array): void
 /**
  * array_map() that also passes the key to the callback, as fn ($value, $key). The keys are not kept
  *
- * @param callable|null $callable
- * @param array $array
+ * @param callable|array|null $callable
+ * @param callable|array|null $array
  * @return array
  */
-function map(?callable $callable, array $array): array
+function map(callable|array|null $callable, callable|array|null $array): array
 {
+    if (is_all_of($callable, 'array', 'not_callable')) {
+        [$callable, $array] = [$array, $callable];
+    }
     return array_map($callable, $array, array_keys($array));
 }
 
@@ -64,7 +72,9 @@ function pull(array &$array, string ...$keys): mixed
         $values[$key] = Arr::pull($array, $key);
     }
 
-    return count($values) === 1 ? $values[$keys[0]] : $values;
+    return is_count_one($values)
+        ? $values[$keys[0]]
+        : $values;
 }
 
 /**

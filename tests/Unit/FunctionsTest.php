@@ -258,9 +258,25 @@ class FunctionsTest extends TestCase
     #[Test]
     public function it_maps_with_the_keys(): void
     {
+        $mapper = new class
+        {
+            public function format(int $value, string $key): string
+            {
+                return "$key=$value";
+            }
+        };
+
         $this->assertSame(['a=1', 'b=2'], Arr\map(fn ($value, $key) => "$key=$value", ['a' => 1, 'b' => 2]));
         $this->assertSame([2, 4], Arr\map(fn ($value) => $value * 2, [1, 2]));
         $this->assertSame([], Arr\map(fn ($value) => $value, []));
+        $this->assertSame([[1, 'a'], [2, 'b']], Arr\map(null, ['a' => 1, 'b' => 2]));
+
+        $this->assertSame(['a=1', 'b=2'], Arr\map(['a' => 1, 'b' => 2], fn ($value, $key) => "$key=$value"));
+        $this->assertSame([2, 4], Arr\map([1, 2], fn ($value) => $value * 2));
+        $this->assertSame([], Arr\map([], fn ($value) => $value));
+        $this->assertSame([[1, 'a'], [2, 'b']], Arr\map(['a' => 1, 'b' => 2], null));
+        $this->assertSame(['a=1', 'b=2'], Arr\map(['a' => 1, 'b' => 2], [$mapper, 'format']));
+        $this->assertSame(['a=1', 'b=2'], Arr\map([$mapper, 'format'], ['a' => 1, 'b' => 2]));
     }
 
     #[Test]
