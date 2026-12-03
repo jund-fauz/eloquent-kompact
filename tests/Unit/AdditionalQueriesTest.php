@@ -603,6 +603,9 @@ class AdditionalQueriesTest extends TestCase
 
         $this->assertSame(['compact_id_model_id' => 7], $model->compactId());
         $this->assertSame(['compact_id_model_id' => null], (new CompactIdModel)->compactId());
+        $this->assertSame(['author_id' => 7], $model->compactId('author_id'));
+        $this->assertSame(['author_id' => 7], $model->compactId('author'));
+        $this->assertSame(['morph_post_id' => 7], $model->compactId(MorphPost::class));
     }
 
     #[Test]
@@ -699,6 +702,43 @@ class AdditionalQueriesTest extends TestCase
 
         DB::table('authors')->truncate();
         $this->assertSame([], WhereInAuthor::options('name'));
+    }
+
+    #[Test]
+    public function it_increments_and_decrements_columns_from_an_array_or_model(): void
+    {
+        Schema::create('math_items', function (Blueprint $table) {
+            $table->id();
+            $table->integer('qty')->default(0);
+            $table->integer('price')->default(0);
+            $table->integer('bonus')->default(0);
+        });
+
+        DB::table('math_items')->insert([
+            ['id' => 1, 'qty' => 10, 'price' => 100, 'bonus' => 5],
+            ['id' => 2, 'qty' => 3, 'price' => 0, 'bonus' => 2],
+        ]);
+
+        $target = MathItem::find(1);
+        $source = MathItem::find(2);
+
+        $target->incrementFrom($source, 'qty', ['price', 'bonus']);
+        $target->refresh();
+        $this->assertSame(13, $target->qty);
+        $this->assertSame(100, $target->price);
+        $this->assertSame(7, $target->bonus);
+
+        $target->decrementFrom(['qty' => 4, 'price' => 25, 'bonus' => 0], ['qty'], 'price', 'bonus');
+        $target->refresh();
+        $this->assertSame(9, $target->qty);
+        $this->assertSame(75, $target->price);
+        $this->assertSame(7, $target->bonus);
+
+        // Missing key in array should be skipped without triggering a warning
+        $target->incrementFrom(['qty' => 1], 'qty', 'price');
+        $target->refresh();
+        $this->assertSame(10, $target->qty);
+        $this->assertSame(75, $target->price);
     }
 
     private function createCopyTables(): void
@@ -878,4 +918,13 @@ class ProcessModel extends Model
     {
         $this->{$column} .= $first.$second;
     }
+}
+
+class MathItem extends Model
+{
+    use AdditionalQueries;
+
+    public $timestamps = false;
+
+    protected $table = 'math_items';
 }

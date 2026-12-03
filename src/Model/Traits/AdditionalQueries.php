@@ -5,6 +5,7 @@ namespace JundFauz\EloquentKompact\Model\Traits;
 use BadMethodCallException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use JundFauz\EloquentKompact\Column\ColumnCheck;
 use JundFauz\EloquentKompact\Column\ColumnCreator;
 use JundFauz\EloquentKompact\Column\Convert;
 use ReflectionClass;
@@ -14,6 +15,7 @@ use function JundFauz\EloquentKompact\any;
 use function JundFauz\EloquentKompact\Array\filter;
 use function JundFauz\EloquentKompact\Array\filter_filled;
 use function JundFauz\EloquentKompact\Array\flat;
+use function JundFauz\EloquentKompact\Array\get;
 use function JundFauz\EloquentKompact\Array\is_count_zero;
 use function JundFauz\EloquentKompact\Array\merge_as_array;
 use function JundFauz\EloquentKompact\Array\wrap;
@@ -134,14 +136,19 @@ trait AdditionalQueries
     }
 
     /**
-     * [foreign_key => key] for this model
+     * `[foreign_key => key]` for this model, or using `$customRelation` as the key (converted via `Convert::modelToColumn()` if not already a relation column).
      *
+     * @param string|null $customRelation
      * @return array<string, mixed>
      * @final
      */
-    public function compactId(): array
+    public function compactId(?string $customRelation = null): array
     {
-        return [Convert::modelToColumn(static::class) => $this->getKey()];
+        return [match (true) {
+            is_null($customRelation) => Convert::modelToColumn(static::class),
+            ColumnCheck::isRelation($customRelation) => $customRelation,
+            default => Convert::modelToColumn($customRelation)
+        } => $this->getKey()];
     }
 
     /**
@@ -752,5 +759,48 @@ trait AdditionalQueries
     public static function options(string $columnToShow, string $primaryKeyColumn = 'id'): array
     {
         return static::pluck($columnToShow, $primaryKeyColumn)->toArray();
+    }
+
+    /**
+     * @param string $function
+     * @param array|Model $other
+     * @param string|array ...$columns
+     * @return void
+     * @internal
+     */
+    private function basicMath(string $function, array|Model $other, string|array ...$columns): void
+    {
+        flat($columns);
+        foreach ($columns as $column) {
+            if ($secondNum = is_array($other) ? get($other[$column]) : ($other->{$column} ?? null)) {
+                $this->{$function}($column, $secondNum);
+            }
+        }
+    }
+
+    /**
+     * Increments each given column on this model by the corresponding truthy value from `$other`.
+     *
+     * @param array<string, int|float|null>|Model $other
+     * @param string|array<int, string> ...$columns
+     * @return void
+     * @final
+     */
+    public function incrementFrom(array|Model $other, string|array ...$columns): void
+    {
+        $this->basicMath('increment', $other, ...$columns);
+    }
+
+    /**
+     * Decrements each given column on this model by the corresponding truthy value from `$other`.
+     *
+     * @param array<string, int|float|null>|Model $other
+     * @param string|array<int, string> ...$columns
+     * @return void
+     * @final
+     */
+    public function decrementFrom(array|Model $other, string|array ...$columns): void
+    {
+        $this->basicMath('decrement', $other, ...$columns);
     }
 }
