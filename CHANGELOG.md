@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-03
+
+### Added
+
+- `AdditionalQueries::incrementFrom()` and `AdditionalQueries::decrementFrom()` to increment or decrement model columns from matching truthy values in an array or `Model` (flattening nested column arrays).
+
+### Changed
+
+- `AdditionalQueries::compactId()` now accepts an optional `?string $customRelation` parameter to override the resulting foreign-key name (used as-is when already a relation column, or converted via `Convert::modelToColumn()`).
+
+### Documentation
+
+- Documented `AdditionalQueries::compactId()` custom relation support, `incrementFrom()`, and `decrementFrom()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added coverage for `AdditionalQueries::compactId()` custom relation arguments, `incrementFrom()`, and `decrementFrom()` in `AdditionalQueriesTest`.
+
 ## [3.8.0] - 2026-12-02
 
 ### Added
@@ -2973,7 +2991,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.8.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.9.0...HEAD
+[3.9.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.5.0...v3.6.0
