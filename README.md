@@ -506,9 +506,14 @@ $comment->withDefault(new User)->getRelVia(Post::class, User::class);
 $user->compact('name', 'email'); // ['name' => 'Ana', 'email' => 'ana@example.com']
 $user->compact('name', ['mail' => 'email']); // ['name' => 'Ana', 'mail' => 'ana@example.com'], also compact('name', mail: 'email')
 $user->compactId(); // ['user_id' => 1]
+$user->compactId('author'); // ['author_id' => 1], or pass a relation column like 'author_id' directly
 
 // update() with several arrays merged, where a later key wins
 $order->updateMany($data, $order->compact('note'), ['status' => 'paid']);
+
+// Increment or decrement columns by the matching truthy values from another model or array (nested column arrays are flattened)
+$order->incrementFrom($delta, 'qty', ['price', 'bonus']);
+$order->decrementFrom(['qty' => 2, 'bonus' => 1], 'qty', 'bonus');
 
 // Set attributes, without saving; pass a check (or array of checks, see isAllOf()) to assign conditionally
 $order->assign('status', 'paid');

@@ -506,9 +506,14 @@ $comment->withDefault(new User)->getRelVia(Post::class, User::class);
 $user->compact('name', 'email'); // ['name' => 'Ana', 'email' => 'ana@example.com']
 $user->compact('name', ['mail' => 'email']); // ['name' => 'Ana', 'mail' => 'ana@example.com'], juga compact('name', mail: 'email')
 $user->compactId(); // ['user_id' => 1]
+$user->compactId('author'); // ['author_id' => 1], atau langsung berikan kolom relasi seperti 'author_id'
 
 // update() dengan beberapa array digabung, key yang belakangan menang
 $order->updateMany($data, $order->compact('note'), ['status' => 'paid']);
+
+// Menambah atau mengurangi kolom berdasarkan nilai truthy yang sesuai dari model lain atau array (array kolom bersarang diratakan)
+$order->incrementFrom($delta, 'qty', ['price', 'bonus']);
+$order->decrementFrom(['qty' => 2, 'bonus' => 1], 'qty', 'bonus');
 
 // Mengisi atribut, tanpa menyimpan; berikan cek (atau array cek, lihat isAllOf()) untuk mengisi secara bersyarat
 $order->assign('status', 'paid');
