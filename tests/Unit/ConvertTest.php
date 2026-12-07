@@ -95,4 +95,45 @@ class ConvertTest extends TestCase
         $this->assertSame(86400, Convert::dayToSecond(1));
         $this->assertSame(604800, Convert::dayToSecond(7));
     }
+
+    public static function numberToLetterCases(): array
+    {
+        return [
+            '1 => A' => [1, 'A'],
+            '2 => B' => [2, 'B'],
+            '26 => Z' => [26, 'Z'],
+            '27 => AA' => [27, 'AA'],
+            '28 => AB' => [28, 'AB'],
+            '52 => AZ' => [52, 'AZ'],
+            '53 => BA' => [53, 'BA'],
+            '702 => ZZ' => [702, 'ZZ'],
+            '703 => AAA' => [703, 'AAA'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('numberToLetterCases')]
+    public function it_converts_a_positive_number_to_letters(int $number, string $expected): void
+    {
+        $this->assertSame($expected, Convert::numberToLetter($number));
+    }
+
+    public static function invalidNumbersForLetter(): array
+    {
+        return [
+            'zero' => [0],
+            'negative one' => [-1],
+            'negative twenty-six' => [-26],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidNumbersForLetter')]
+    public function it_throws_when_number_to_letter_receives_non_positive_input(int $number): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Input parameter should be minimum 1 or more.');
+
+        Convert::numberToLetter($number);
+    }
 }

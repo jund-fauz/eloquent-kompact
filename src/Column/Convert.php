@@ -7,6 +7,7 @@ use JundFauz\EloquentKompact\Builder\Str;
 use function JundFauz\EloquentKompact\Array\key_values;
 use function JundFauz\EloquentKompact\chain;
 use function JundFauz\EloquentKompact\is_any_of;
+use function JundFauz\EloquentKompact\String\concat;
 
 final class Convert
 {
@@ -92,5 +93,29 @@ final class Convert
         return (string) ($isSnakeCase
             ? $baseName->snake()
             : $baseName->camel());
+    }
+
+    /**
+     * Convert a 1-based positive integer into its spreadsheet-style uppercase letter representation (1 => 'A', 27 => 'AA').
+     *
+     * @param int $number
+     * @return string
+     * @throws InvalidArgumentException
+     */
+    public static function numberToLetter(int $number): string
+    {
+        if ($number <= 0) {
+            throw new InvalidArgumentException("Input parameter should be minimum 1 or more.");
+        }
+
+        $letter = '';
+
+        while ($number) {
+            $remainder = (--$number) % 26;
+            $letter = concat(chr($remainder + 65), $letter);
+            $number = intdiv($number, 26);
+        }
+
+        return $letter;
     }
 }
