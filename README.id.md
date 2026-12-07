@@ -821,6 +821,7 @@ Convert::modelToRelation(['latest' => BlogPost::class], true, true); // latest_b
 Convert::booleanToString('active_is');                // ['Not active', 'Active'], diterjemahkan
 Convert::dayToSecond(1);                              // 86400
 Convert::hourToSecond(1);                             // 3600
+Convert::numberToLetter(1);                           // 'A' (27 => 'AA'; melempar exception jika <= 0)
 ```
 
 Prefix hanya ditulis sebagai array dengan satu key, yaitu prefix-nya, dan satu nilai, yaitu class model. Bentuk lain akan melempar `InvalidArgumentException`.

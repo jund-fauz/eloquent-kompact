@@ -821,6 +821,7 @@ Convert::modelToRelation(['latest' => BlogPost::class], true, true); // latest_b
 Convert::booleanToString('active_is');                // ['Not active', 'Active'], translated
 Convert::dayToSecond(1);                              // 86400
 Convert::hourToSecond(1);                             // 3600
+Convert::numberToLetter(1);                           // 'A' (27 => 'AA'; throws on <= 0)
 ```
 
 A prefix is only written as an array with one key, the prefix, and one value, the model class. Anything else throws an `InvalidArgumentException`.
