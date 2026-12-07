@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-07
+
+### Added
+
+- `Convert::numberToLetter()` to convert a 1-based positive integer into its spreadsheet-style uppercase letter representation (`1` → `'A'`, `27` → `'AA'`), throwing `InvalidArgumentException` for values `<= 0`.
+
+### Documentation
+
+- Documented `Convert::numberToLetter()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added coverage for `Convert::numberToLetter()` (single/multi-letter outputs and non-positive input exception) in `ConvertTest`.
+
 ## [3.9.0] - 2026-12-03
 
 ### Added
@@ -2991,7 +3005,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.9.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.10.0...HEAD
+[3.10.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.9.0...v3.10.0
 [3.9.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.6.0...v3.7.0
