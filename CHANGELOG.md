@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-12-09
+
+### Changed
+
+- `ColumnCreator::Timestamp` (`_at`) now maps to Eloquent's `datetime` cast in `ColumnCreator::castOf()`.
+- `AutoCast::resolveAutoCasts()` now inspects every column of the table via `ColumnListing::of()` instead of only `$this->getFillable()`, so non-fillable token columns (including custom `*_at` timestamps) are also auto-cast.
+- Decoupled `AutoCast` from `AutoFillable`; `Kompact` now includes `AutoFillable` directly.
+
+### Documentation
+
+- Updated `Column naming convention` and `AutoCast` sections in `README.md` and `README.id.md` to reflect `datetime` auto-casting for `ColumnCreator::Timestamp` (`_at`) and table-wide column casting.
+
+### Tests
+
+- Updated `AutoCastTest` and `CreatorTest` to cover `datetime` casting for `*_at` columns (including non-fillable columns and `create`/`update` round-trips).
+
 ## [3.11.0] - 2026-12-09
 
 ### Changed
@@ -3019,7 +3035,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.11.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.12.0...HEAD
+[3.12.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.11.0...v3.12.0
 [3.11.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.10.0...v3.11.0
 [3.10.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.9.0...v3.10.0
 [3.9.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.8.0...v3.9.0
