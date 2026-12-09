@@ -776,7 +776,7 @@ Schema::create('orders', function (Blueprint $table) {
 `Config::apply()` applies column modifiers to many columns at once. The payload keys are, in this order:
 
 - `all`: every column;
-- a column name: that column;
+- a column name (exact or plain name without its column-type token, e.g. `quantity` for `quantity_gram` and `quantity_pcs`): every matching column (when both exact and plain names are given, their modifiers are merged);
 - a regex: every matching column;
 - `rest`: every column that no column name or regex matched.
 

@@ -776,7 +776,7 @@ Schema::create('orders', function (Blueprint $table) {
 `Config::apply()` menerapkan column modifier ke banyak kolom sekaligus. Key payload-nya, dengan urutan ini:
 
 - `all`: semua kolom;
-- nama kolom: kolom itu;
+- nama kolom (nama persis atau nama polos tanpa token tipe kolomnya, misalnya `quantity` untuk `quantity_gram` dan `quantity_pcs`): semua kolom yang cocok (bila nama persis dan nama polos sama-sama diberikan, modifier-nya digabungkan);
 - regex: semua kolom yang cocok;
 - `rest`: semua kolom yang tidak cocok dengan nama kolom atau regex mana pun.
 
