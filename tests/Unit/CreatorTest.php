@@ -129,6 +129,7 @@ class CreatorTest extends TestCase
         yield 'boolean' => [ColumnCreator::Boolean, 'boolean'];
         yield 'gram' => [ColumnCreator::Gram, 'decimal:7'];
         yield 'percentage' => [ColumnCreator::Percentage, 'decimal:2'];
+        yield 'timestamp' => [ColumnCreator::Timestamp, 'datetime'];
         yield 'enum has no cast' => [ColumnCreator::Enum, null];
         yield 'relation has no cast' => [ColumnCreator::Relation, null];
         yield 'type has no cast' => [ColumnCreator::Type, null];

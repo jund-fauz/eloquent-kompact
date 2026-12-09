@@ -3,6 +3,7 @@
 namespace JundFauz\EloquentKompact\Tests\Unit;
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use JundFauz\EloquentKompact\Column\ColumnListing;
@@ -52,6 +53,7 @@ class AutoCastTest extends TestCase
         $this->assertSame('boolean', $casts['active_is']);
         $this->assertSame('decimal:7', $casts['weight_gram']);
         $this->assertSame('decimal:2', $casts['tax_percentage']);
+        $this->assertSame('datetime', $casts['paid_at']);
         $this->assertArrayNotHasKey('stock_pcs', $casts);
         $this->assertArrayNotHasKey('note', $casts);
     }
@@ -66,9 +68,12 @@ class AutoCastTest extends TestCase
     }
 
     #[Test]
-    public function it_does_not_cast_columns_that_are_not_fillable(): void
+    public function it_casts_columns_that_are_not_fillable(): void
     {
-        $this->assertArrayNotHasKey('paid_at', (new AutoCastTestOrder)->getCasts());
+        $order = new AutoCastTestOrder;
+
+        $this->assertNotContains('paid_at', $order->getFillable());
+        $this->assertSame('datetime', $order->getCasts()['paid_at']);
     }
 
     #[Test]
@@ -92,6 +97,7 @@ class AutoCastTest extends TestCase
             'tax_percentage' => 11,
             'stock_pcs' => 3,
             'note' => '-',
+            'paid_at' => '2026-01-15 10:20:30',
         ]);
 
         $order = AutoCastTestOrder::first();
@@ -101,6 +107,33 @@ class AutoCastTest extends TestCase
         $this->assertTrue($order->active_is);
         $this->assertSame('2.5000000', $order->weight_gram);
         $this->assertSame('11.00', $order->tax_percentage);
+        $this->assertInstanceOf(Carbon::class, $order->paid_at);
+        $this->assertSame('2026-01-15 10:20:30', $order->paid_at->format('Y-m-d H:i:s'));
+    }
+
+    #[Test]
+    public function it_casts_timestamp_columns_on_create_and_update(): void
+    {
+        $created = AutoCastTestOrderWithTimestamps::create([
+            'status_enum' => OrderStatus::Paid,
+            'kind_enum' => 'x',
+            'tags_array' => ['a'],
+            'active_is' => true,
+            'weight_gram' => 1.5,
+            'tax_percentage' => 10,
+            'stock_pcs' => 1,
+            'note' => '-',
+            'paid_at' => '2026-02-01 08:30:00',
+        ]);
+
+        $this->assertInstanceOf(Carbon::class, $created->paid_at);
+        $this->assertSame('2026-02-01 08:30:00', $created->paid_at->format('Y-m-d H:i:s'));
+
+        $created->update(['paid_at' => Carbon::parse('2026-03-02 09:45:00')]);
+        $created->refresh();
+
+        $this->assertInstanceOf(Carbon::class, $created->paid_at);
+        $this->assertSame('2026-03-02 09:45:00', $created->paid_at->format('Y-m-d H:i:s'));
     }
 }
 
@@ -118,4 +151,15 @@ class AutoCastTestOrderWithCasts extends KompactModel
     protected static bool $useSoftDelete = false;
 
     protected $casts = ['active_is' => 'integer'];
+}
+
+class AutoCastTestOrderWithTimestamps extends KompactModel
+{
+    protected $table = 'orders';
+
+    public $timestamps = false;
+
+    protected static bool $useSoftDelete = false;
+
+    protected static bool $includeTimestampColumn = true;
 }

@@ -4,14 +4,13 @@ namespace JundFauz\EloquentKompact\Model\Traits;
 
 use JundFauz\EloquentKompact\Builder\Str;
 use JundFauz\EloquentKompact\Column\ColumnCreator;
+use JundFauz\EloquentKompact\Column\ColumnListing;
 use JundFauz\EloquentKompact\Model\ModelCache;
 
 trait AutoCast
 {
-    use AutoFillable;
-
     /**
-     * Explicit model casts merged over casts inferred from fillable column tokens.
+     * Explicit model casts merged over casts inferred from table column tokens.
      *
      * @return array<string, string>
      */
@@ -23,7 +22,7 @@ trait AutoCast
     }
 
     /**
-     * Infers casts for every fillable column from its column token.
+     * Infers casts for every table column from its column token.
      *
      * @return array<string, string>
      */
@@ -31,7 +30,7 @@ trait AutoCast
     {
         $casts = [];
 
-        foreach ($this->getFillable() as $column) {
+        foreach (ColumnListing::of($this->getTable()) as $column) {
             $token = ColumnCreator::getColumnType($column);
 
             $cast = $token === ColumnCreator::Enum

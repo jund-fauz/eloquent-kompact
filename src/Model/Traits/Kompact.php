@@ -7,7 +7,7 @@ use JundFauz\EloquentKompact\Model\ModelCache;
 
 trait Kompact
 {
-    use AdditionalQueries, AutoCast, AutoRelation, StaticH, SoftDeletes, Validation, ViewedId {
+    use AdditionalQueries, AutoCast, AutoFillable, AutoRelation, StaticH, SoftDeletes, Validation, ViewedId {
         SoftDeletes::bootSoftDeletes as traitBootSoftDeletes;
         SoftDeletes::performDeleteOnModel as traitPerformDeleteOnModel;
     }

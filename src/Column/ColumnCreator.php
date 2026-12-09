@@ -57,7 +57,8 @@ final class ColumnCreator
         self::Array => 'array',
         self::Boolean => 'boolean',
         self::Gram => 'decimal:7',
-        self::Percentage => 'decimal:2'
+        self::Percentage => 'decimal:2',
+        self::Timestamp => 'datetime'
     ];
 
     /** @var Collection<int, string>|null */
