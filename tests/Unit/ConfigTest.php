@@ -78,6 +78,43 @@ class ConfigTest extends TestCase
     }
 
     #[Test]
+    public function it_applies_by_plain_column_name_across_matching_tokenized_columns(): void
+    {
+        [$gram, $pcs, $title] = $columns = [
+            self::column('quantity_gram'),
+            self::column('quantity_pcs'),
+            self::column('title'),
+        ];
+
+        Config::apply($columns, ['quantity' => 'nullable']);
+
+        $this->assertTrue($gram->nullable);
+        $this->assertTrue($pcs->nullable);
+        $this->assertNull($title->nullable);
+    }
+
+    #[Test]
+    public function it_applies_array_modifiers_to_tokenized_columns_by_exact_and_plain_name(): void
+    {
+        [$gram, $pcs] = $columns = [
+            self::column('quantity_gram'),
+            self::column('quantity_pcs'),
+        ];
+
+        Config::apply($columns, [
+            'quantity' => ['nullable', 'comment' => 'Amount'],
+            'quantity_gram' => ['default' => 0],
+        ]);
+
+        $this->assertTrue($gram->nullable);
+        $this->assertSame('Amount', $gram->comment);
+        $this->assertSame(0, $gram->default);
+        $this->assertTrue($pcs->nullable);
+        $this->assertSame('Amount', $pcs->comment);
+        $this->assertNull($pcs->default);
+    }
+
+    #[Test]
     public function it_applies_by_regex(): void
     {
         [$user, $post, $title] = $columns = [self::column('user_id'), self::column('post_id'), self::column('title')];

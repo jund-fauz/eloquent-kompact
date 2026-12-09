@@ -4,7 +4,13 @@ namespace JundFauz\EloquentKompact\Column;
 
 use Illuminate\Database\Schema\ColumnDefinition;
 use Illuminate\Database\Schema\ForeignKeyDefinition;
-use Illuminate\Support\Arr;
+use function JundFauz\EloquentKompact\Array\merge;
+use function JundFauz\EloquentKompact\Array\pull;
+use function JundFauz\EloquentKompact\Array\wrap;
+use function JundFauz\EloquentKompact\collect;
+use function JundFauz\EloquentKompact\is_not_null;
+use function JundFauz\EloquentKompact\same_with;
+use function JundFauz\EloquentKompact\same_with_one_of;
 
 /**
  * Apply batch schema modifiers (`all`, exact names, regexes, and `rest`) onto Blueprint column definitions.
@@ -22,7 +28,7 @@ class Config
      */
     public static function apply(array $columns, array $payloads): void
     {
-        if ($toAllPayload = Arr::pull($payloads, 'all')) {
+        if ($toAllPayload = pull($payloads, 'all')) {
             foreach ($columns as $column) {
                 self::applies($column, $toAllPayload);
             }
@@ -30,15 +36,21 @@ class Config
         $columnsByName = [];
         $processedColumns = [];
         foreach ($columns as $column) {
-            if ($payload = Arr::pull($payloads, $column->name)) {
+            if ($payload = same_with($realColumnName = $column->name, $plainColumnName = ColumnCreator::getPlainColumnName($realColumnName)->value())
+                ? pull($payloads, $realColumnName)
+                : merge(...collect($payloads)
+                    ->filter(fn ($value, $key) => same_with_one_of($key, $realColumnName, $plainColumnName) && is_not_null($value))
+                    ->map(fn ($value) => wrap($value))
+                    ->values()
+                    ->toArray())) {
                 self::applies($column, $payload);
-                $processedColumns[] = $column->name;
+                $processedColumns[] = $realColumnName;
             }
-            $columnsByName[$column->name] = $column;
+            $columnsByName[$realColumnName] = $column;
         }
         $columnNames = array_keys($columnsByName);
         if (! blank($payloads)) {
-            $restPayloads = Arr::pull($payloads, 'rest');
+            $restPayloads = pull($payloads, 'rest');
             foreach ($payloads as $regex => $payload) {
                 if (@preg_match($regex, '') !== false) {
                     $matchColumnNames = preg_grep($regex, $columnNames);
@@ -49,7 +61,7 @@ class Config
                 }
             }
             if ($restPayloads) {
-                foreach (array_filter($columns, fn(ColumnDefinition|ForeignKeyDefinition $column) => ! in_array($column->name, $processedColumns)) as $column) {
+                foreach (array_filter($columns, fn (ColumnDefinition|ForeignKeyDefinition $column) => ! in_array($column->name, $processedColumns)) as $column) {
                     self::applies($column, $restPayloads);
                 }
             }
@@ -66,13 +78,13 @@ class Config
     public static function applies(ColumnDefinition|ForeignKeyDefinition $column, mixed $payloads): ColumnDefinition|ForeignKeyDefinition
     {
         if (! is_array($payloads)) {
-            $payloads = Arr::wrap($payloads);
+            $payloads = wrap($payloads);
         }
         foreach ($payloads as $payload => $parameters) {
             if (is_numeric($payload)) {
                 $column->{$parameters}();
             } else {
-                $parameters = Arr::wrap($parameters);
+                $parameters = wrap($parameters);
                 $column->{$payload}(...$parameters);
             }
         }
