@@ -163,7 +163,7 @@ Most automation reads the **type of a column from its name**: a token at the end
 | `gram` | `ColumnCreator::Gram` | `weight_gram` | `decimal:7` |
 | `percentage` | `ColumnCreator::Percentage` | `tax_percentage` | `decimal:2` |
 | `pcs` | `ColumnCreator::Pcs` | `stock_pcs` | – |
-| `at` | `ColumnCreator::Timestamp` | `paid_at` | – |
+| `at` | `ColumnCreator::Timestamp` | `paid_at` | `datetime` |
 | `time` | `ColumnCreator::Time` | `start_time` | – |
 | `dropdown` | `ColumnCreator::Dropdown` | `size_dropdown` | – |
 | `type` | `ColumnCreator::Type` | `commentable_type` | – (morph type column) |
@@ -404,7 +404,7 @@ It has `required()`, `integer()`, `numeric()`, `boolean()`, `array()`, `min($num
 
 ### AutoCast
 
-`getCasts()` adds a cast for every fillable column with a token that has one (see [the table above](#column-naming-convention)). Casts declared on the model win over the automatic ones.
+`getCasts()` adds a cast for every column of the table with a token that has one (see [the table above](#column-naming-convention)). Casts declared on the model win over the automatic ones.
 
 An `_enum` column is cast to the enum `{singular table in PascalCase}{column without token in PascalCase}` inside `path.database_enum`, or to `string` if that enum does not exist:
 

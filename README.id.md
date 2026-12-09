@@ -163,7 +163,7 @@ Sebagian besar otomatisasi membaca **tipe kolom dari namanya**: sebuah token di 
 | `gram` | `ColumnCreator::Gram` | `weight_gram` | `decimal:7` |
 | `percentage` | `ColumnCreator::Percentage` | `tax_percentage` | `decimal:2` |
 | `pcs` | `ColumnCreator::Pcs` | `stock_pcs` | – |
-| `at` | `ColumnCreator::Timestamp` | `paid_at` | – |
+| `at` | `ColumnCreator::Timestamp` | `paid_at` | `datetime` |
 | `time` | `ColumnCreator::Time` | `start_time` | – |
 | `dropdown` | `ColumnCreator::Dropdown` | `size_dropdown` | – |
 | `type` | `ColumnCreator::Type` | `commentable_type` | – (kolom morph type) |
@@ -404,7 +404,7 @@ Isinya `required()`, `integer()`, `numeric()`, `boolean()`, `array()`, `min($num
 
 ### AutoCast
 
-`getCasts()` menambahkan cast untuk setiap kolom fillable dengan token yang punya cast (lihat [tabel di atas](#konvensi-penamaan-kolom)). Cast yang dideklarasikan di model menang atas cast otomatis.
+`getCasts()` menambahkan cast untuk setiap kolom tabel dengan token yang punya cast (lihat [tabel di atas](#konvensi-penamaan-kolom)). Cast yang dideklarasikan di model menang atas cast otomatis.
 
 Kolom `_enum` di-cast ke enum `{nama tabel tunggal dalam PascalCase}{kolom tanpa token dalam PascalCase}` di dalam `path.database_enum`, atau ke `string` kalau enum itu tidak ada:
 
