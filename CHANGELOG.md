@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-12-10
+
+### Added
+
+- `Str::isNumeric()` checks whether the value is numeric using PHP's `is_numeric()`.
+
+### Documentation
+
+- Documented `Str::isNumeric()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Updated `StrTest` to cover `isNumeric()`.
+
 ## [3.13.0] - 2026-12-10
 
 ### Added
@@ -3050,7 +3064,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.13.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.14.0...HEAD
+[3.14.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.11.0...v3.12.0
 [3.11.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.10.0...v3.11.0
