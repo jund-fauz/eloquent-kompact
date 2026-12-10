@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.13.0] - 2026-12-10
+
+### Added
+
+- `Regex::literal()` appends text to the pattern as-is (not escaped).
+- `Regex::match()` returns whether the built pattern matches a sentence.
+
+### Documentation
+
+- Documented `Regex::literal()` and `Regex::match()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Updated `RegexTest` to cover `literal()` and `match()`.
+
 ## [3.12.0] - 2026-12-09
 
 ### Changed
@@ -3035,7 +3050,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.12.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.13.0...HEAD
+[3.13.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.11.0...v3.12.0
 [3.11.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.10.0...v3.11.0
 [3.10.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.9.0...v3.10.0
