@@ -5,6 +5,7 @@ namespace JundFauz\EloquentKompact\Regex;
 use JundFauz\EloquentKompact\Builder\Str;
 use JundFauz\EloquentKompact\Internal\Concerns\Builder;
 use function JundFauz\EloquentKompact\collect;
+use function JundFauz\EloquentKompact\same_with;
 use function JundFauz\EloquentKompact\String\concat;
 
 /**
@@ -119,6 +120,28 @@ class Regex extends Builder
             ']',
             is_string($conditionCount) ? $conditionCount : $conditionCount->value
         ));
+    }
+
+    /**
+     * Append the given text to the current pattern as-is (not escaped).
+     *
+     * @param string $letters
+     * @return static
+     */
+    public function literal(string $letters): static
+    {
+        return $this->set("$this->result$letters");
+    }
+
+    /**
+     * Determine whether the built pattern matches the given sentence.
+     *
+     * @param string $sentence
+     * @return bool
+     */
+    public function match(string $sentence): bool
+    {
+        return same_with(preg_match($this->build(), $sentence), 1);
     }
 
     /**

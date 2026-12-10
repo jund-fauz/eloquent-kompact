@@ -42,6 +42,20 @@ class RegexTest extends TestCase
         yield 'contain' => [Regex::create()->contain(Quantifier::oneOrMore, Regex::create()->range('a', 'z')), '/[a-z]+/'];
         yield 'contain string quantifier' => [Regex::create()->contain('{2}', '0-9'), '/[0-9]{2}/'];
         yield 'range' => [Regex::create()->range('0', '9'), '/0-9/'];
+
+        yield 'literal' => [Regex::create('a')->literal('b'), '/ab/'];
+        yield 'literal on empty' => [Regex::create()->literal('abc'), '/abc/'];
+        yield 'literal is not escaped' => [Regex::create('a')->literal('b.c'), '/ab.c/'];
+        yield 'literal then endsWith' => [Regex::create('a')->literal('b')->endsWith(), '/ab$/'];
+    }
+
+    #[Test]
+    public function it_matches_a_sentence(): void
+    {
+        $regex = Regex::create('app')->literal('_user')->exact();
+
+        $this->assertTrue($regex->match('app_user'));
+        $this->assertFalse($regex->match('my_app_user'));
     }
 
     #[Test]
