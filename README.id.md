@@ -1206,6 +1206,8 @@ Regex::create()->contain(Quantifier::oneOrMore, Regex::create()->range('a', 'z')
 | `contain($quantifier, ...$parts)` | `[…]` diikuti quantifier (`Quantifier::zeroOrMore`, `oneOrMore`, `zeroOrOne` atau string) |
 | `range($from, $until)` | `from-until` |
 | `before(...$parts)` | Bagian-bagian di depan pattern, misalnya `Regex::create('id')->group()->before('_')` → `/_(id)/` |
+| `literal($letters)` | Menambahkan teks apa adanya ke pattern (tanpa escape), misalnya `Regex::create('a')->literal('b')` → `/ab/` |
+| `match($sentence)` | `true` jika pattern cocok dengan `$sentence` |
 | `build()` | Pattern beserta delimiter `/`-nya |
 | `asStr()` | `build()` sebagai [`Str`](#str) |
 
