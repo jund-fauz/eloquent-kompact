@@ -273,6 +273,15 @@ b"];
     }
 
     #[Test]
+    public function it_checks_whether_the_value_is_numeric(): void
+    {
+        $this->assertTrue(Str::of('123')->isNumeric());
+        $this->assertTrue(Str::of('1.5')->isNumeric());
+        $this->assertFalse(Str::of('abc')->isNumeric());
+        $this->assertFalse(Str::of('')->isNumeric());
+    }
+
+    #[Test]
     public function it_casts_to_string(): void
     {
         $string = Str::of(' a ')->trim();

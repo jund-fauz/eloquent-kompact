@@ -1288,6 +1288,16 @@ class Str extends Stringable
     }
 
     /**
+     * Checks whether the value is numeric using `is_numeric()` function from php
+     *
+     * @return bool
+     */
+    public function isNumeric(): bool
+    {
+        return is_numeric($this->value);
+    }
+
+    /**
      * Joins the non-empty words with a space
      *
      * @param array<int, string> $words
