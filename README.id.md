@@ -1086,6 +1086,7 @@ RawQuery::create('paid')->sum()->divide(RawQuery::create('total')->sum())->as('p
 | `relation()` | Nilainya dengan token relasi, misalnya `user_id` |
 | `addConstant($constant)` / `addConstantAtStart($class)` | `Class::Constant`, dengan nilainya sebagai class / konstanta |
 | `isDefined()` | `defined()` PHP dari nilainya, misalnya `Str::of('Relation')->addConstantAtStart(ColumnCreator::class)->isDefined()` |
+| `isNumeric()` | `is_numeric()` PHP dari nilainya, misalnya `Str::of('123')->isNumeric()` |
 | `asRawQuery()` | [`RawQuery`](#rawquery) yang diawali nilainya |
 | `asRegex()` | [`Regex`](#regex) yang diawali nilainya, misalnya `Str::of('_id')->asRegex()->endsWith()` → `/_id$/` |
 | `sameWith($value)` / `notSameWith($value)` | `===` / `!==` ketat, `Stringable` Laravel dibandingkan berdasarkan nilainya |
