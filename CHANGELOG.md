@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-12-11
+
+### Added
+
+- `StaticH::withColumns()` returns an eager-load string for the model's singular relation name limited to the given columns, e.g. `user:id,name`.
+
+### Documentation
+
+- Documented `withColumns()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Updated `StaticHTest` to cover `withColumns()`.
+
 ## [3.14.0] - 2026-12-10
 
 ### Added
@@ -3064,7 +3078,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.14.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.15.0...HEAD
+[3.15.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.14.0...v3.15.0
 [3.14.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.11.0...v3.12.0
