@@ -669,6 +669,7 @@ User::columnTo('title', BlogPost::class); // user.blogPost.title
 User::relationTo(['latest' => BlogPost::class]); // user.latestBlogPost
 
 Order::with(User::relationTo('roles'));   // order → user → roles
+User::withColumns('id', 'name');          // user:id,name (eager load limited to columns)
 
 // In a migration: the model of the table being built, or null
 Post::getModel($table);        // App\Models\Post
