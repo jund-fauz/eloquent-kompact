@@ -991,6 +991,7 @@ Di tabel ini, `x` adalah subjek saat ini.
 | `RawQuery::relations($column, $model)` | Kolom dengan tabel yang dinamai dari satu model, misalnya `relations('name', BlogPost::class)` → `blog_posts.name`; `['latest' => Post::class]` menghasilkan `latest_posts`, dan kolom kosong hanya menghasilkan tabelnya. Tidak di-quote, tidak mendapat table prefix dan tidak membaca `$table` model; pakai [`qualify()`](#statich) untuk itu |
 | `RawQuery::select($columns, $table)` | `SELECT a, b FROM table`; kolom dan tabel dapat berupa string atau array, dengan array asosiatif untuk memetakan nama ke alias |
 | `RawQuery::join($table)->on($condition)` | Menambahkan klausa `JOIN table ON condition` |
+| `$query->then($column)` | Menambahkan ekspresi kolom, dipisahkan dengan koma |
 | `RawQuery::recursive($name, $table, $columns, $where, $joinOn, $select = '*', $isUnionAll = true)` | CTE rekursif pada tabel yang mereferensikan dirinya sendiri: `WITH RECURSIVE name AS (SELECT columns FROM table WHERE where UNION ALL SELECT table.columns FROM table JOIN name ON joinOn) SELECT select FROM name`, dalam beberapa baris |
 | `RawQuery::recursiveUnion($name, $anchor, $recursive, $select = '*', $isUnionAll = true)` | `WITH RECURSIVE name AS (anchor UNION ALL recursive) SELECT select FROM name`, dalam beberapa baris, untuk dua query apa pun |
 | `RawQuery::flexibleCase($conditions, $default)` | `CASE WHEN a THEN ? ... END` untuk list, atau `CASE WHEN a THEN value ... END` untuk `[$when => $then]` |
@@ -1007,6 +1008,9 @@ RawQuery::select(['id' => 'user_id', 'name'], ['users' => 'u'])
     ->on(RawQuery::create('u.id')->compare('posts.user_id'))
     ->build();
 // SELECT id AS user_id, name FROM users AS u JOIN posts ON u.id = posts.user_id
+
+RawQuery::create('id')->then(RawQuery::create('name')->as('user_name'))->build();
+// id, name AS user_name
 
 RawQuery::recursive(
     'tree',
