@@ -21,7 +21,8 @@ class RawQueryTest extends TestCase
         yield 'create from builder' => [RawQuery::create(RawQuery::create('price')->sum()), 'SUM(price)'];
 
         yield 'zeroIfNull' => [RawQuery::create('price')->zeroIfNull(), 'COALESCE(price, 0)'];
-        yield 'replaceIfNull' => [RawQuery::create('email')->replaceIfNull("''"), "NULLIF(email, '')"];
+        yield 'replaceIfNull' => [RawQuery::create('email')->replaceIfNull("''"), "COALESCE(email, '')"];
+        yield 'replaceIfNull many' => [RawQuery::create('name')->replaceIfNull('username', "'Guest'"), "COALESCE(name, username, 'Guest')"];
         yield 'isNull' => [RawQuery::create('deleted_at')->isNull(), 'deleted_at IS NULL'];
         yield 'isNotNull' => [RawQuery::create('deleted_at')->isNotNull(), 'deleted_at IS NOT NULL'];
         yield 'isNotNull in and' => [
@@ -167,7 +168,7 @@ SELECT * FROM t",
         yield 'wrap for precedence' => [RawQuery::create('price')->plus('tax')->wrap()->multiply('qty'), '(price + tax) * qty'];
         yield 'builder in replaceIfNull' => [
             RawQuery::create('price')->replaceIfNull(RawQuery::create('discount')->zeroIfNull()),
-            'NULLIF(price, COALESCE(discount, 0))',
+            'COALESCE(price, COALESCE(discount, 0))',
         ];
         yield 'builder in if' => [
             RawQuery::create('stock')->compare(RawQuery::create('min_stock')->zeroIfNull(), Operator::MoreThan)

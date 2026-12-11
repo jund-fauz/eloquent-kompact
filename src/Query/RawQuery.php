@@ -69,16 +69,14 @@ class RawQuery extends Builder implements Expression
     }
 
     /**
-     * Wrap the current expression in `NULLIF(..., $replaceValue)`.
+     * Wrap the current expression in `COALESCE(...)`, using the given fallback values in order.
      *
-     * NOTE: On PostgreSQL, the replacement value must match the column type, e.g. NULLIF(integer_column, '') fails because '' is not a valid integer
-     *
-     * @param string|self $replaceValue
+     * @param string|self ...$replaceValue
      * @return static
      */
-    public function replaceIfNull(string|self $replaceValue): static
+    public function replaceIfNull(string|self ...$replaceValue): static
     {
-        return $this->set("NULLIF($this, $replaceValue)");
+        return $this->set(concat('COALESCE(', concat_by(', ', $this->withResult(...$replaceValue)), ')'));
     }
 
     /**
@@ -598,7 +596,7 @@ class RawQuery extends Builder implements Expression
      */
     public function then(string|self $anotherColumn): static
     {
-        return $this->set(concat_by(', ', $this, $anotherColumn));
+        return $this->set(concat_by(', ', $this->withResult($anotherColumn)));
     }
 
     /**
