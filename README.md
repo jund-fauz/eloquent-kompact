@@ -989,7 +989,8 @@ In the table, `x` is the current subject.
 | `RawQuery::string($value)` | Escaped string literal, e.g. `'available'`. Without an argument: `''` |
 | `RawQuery::queryConcat(...$expressions)` | Expressions joined with a space |
 | `RawQuery::relations($column, $model)` | Column with the table named after one model, e.g. `relations('name', BlogPost::class)` → `blog_posts.name`; `['latest' => Post::class]` gives `latest_posts`, and an empty column gives only the table. It is not quoted, does not get the table prefix and does not read the `$table` of the model; use [`qualify()`](#statich) for that |
-| `RawQuery::select($columns, $table)` | `SELECT a, b FROM table`; `$columns` is a string or a list |
+| `RawQuery::select($columns, $table)` | `SELECT a, b FROM table`; columns and table can be strings or arrays, with associative arrays mapping names to aliases |
+| `RawQuery::join($table)->on($condition)` | Appends a `JOIN table ON condition` clause |
 | `RawQuery::recursive($name, $table, $columns, $where, $joinOn, $select = '*', $isUnionAll = true)` | Recursive CTE over a self-referencing table: `WITH RECURSIVE name AS (SELECT columns FROM table WHERE where UNION ALL SELECT table.columns FROM table JOIN name ON joinOn) SELECT select FROM name`, on several lines |
 | `RawQuery::recursiveUnion($name, $anchor, $recursive, $select = '*', $isUnionAll = true)` | `WITH RECURSIVE name AS (anchor UNION ALL recursive) SELECT select FROM name`, on several lines, for any two queries |
 | `RawQuery::flexibleCase($conditions, $default)` | `CASE WHEN a THEN ? ... END` for a list, or `CASE WHEN a THEN value ... END` for `[$when => $then]` |
@@ -1000,6 +1001,12 @@ RawQuery::flexibleCase(['paid_at IS NULL' => "'unpaid'"], "'paid'")->as('status'
 
 RawQuery::create('id')->in(RawQuery::select('user_id', 'posts')->where('published_is'))->build();
 // id IN (SELECT user_id FROM posts WHERE published_is = ?)
+
+RawQuery::select(['id' => 'user_id', 'name'], ['users' => 'u'])
+    ->join('posts')
+    ->on(RawQuery::create('u.id')->compare('posts.user_id'))
+    ->build();
+// SELECT id AS user_id, name FROM users AS u JOIN posts ON u.id = posts.user_id
 
 RawQuery::recursive(
     'tree',
