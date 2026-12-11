@@ -89,6 +89,8 @@ class RawQueryTest extends TestCase
             RawQuery::select('users.id', 'users')->join('posts')->on(RawQuery::create('users.id')->compare('posts.user_id')),
             'SELECT users.id FROM users JOIN posts ON users.id = posts.user_id',
         ];
+        yield 'then appends a column' => [RawQuery::create('id')->then('name'), 'id, name'];
+        yield 'then accepts a query expression' => [RawQuery::create('id')->then(RawQuery::create('name')->as('user_name')), 'id, name AS user_name'];
         yield 'where' => [RawQuery::select('id', 'users')->where('active_is'), 'SELECT id FROM users WHERE active_is = ?'];
         yield 'where operator' => [RawQuery::select('id', 'users')->where('age', Operator::MoreThan, '17'), 'SELECT id FROM users WHERE age > 17'];
         yield 'in' => [RawQuery::create('id')->in('1, 2'), 'id IN (1, 2)'];

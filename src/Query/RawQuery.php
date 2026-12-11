@@ -591,6 +591,17 @@ class RawQuery extends Builder implements Expression
     }
 
     /**
+     * Append another column expression, separated by a comma.
+     *
+     * @param string|self $anotherColumn
+     * @return static
+     */
+    public function then(string|self $anotherColumn): static
+    {
+        return $this->set(concat_by(', ', $this, $anotherColumn));
+    }
+
+    /**
      * Convert the current raw query expression into a Kompact `Str` instance.
      *
      * @return Str
