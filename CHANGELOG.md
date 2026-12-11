@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.17.0] - 2026-12-11
+
+### Added
+
+- `RawQuery::select()` accepts arrays for columns and tables, with associative keys used as aliases.
+- `RawQuery::join()` and `RawQuery::on()` append join clauses to a query expression.
+
+### Documentation
+
+- Documented array-based `select()` and the `join()->on()` chain in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added `RawQueryTest` coverage for aliased columns and tables and `join()->on()`.
+
 ## [3.16.0] - 2026-12-11
 
 ### Added
@@ -3093,7 +3108,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.16.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.17.0...HEAD
+[3.17.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.16.0...v3.17.0
 [3.16.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.15.0...v3.16.0
 [3.15.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.14.0...v3.15.0
 [3.14.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.13.0...v3.14.0
