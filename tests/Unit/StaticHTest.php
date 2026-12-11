@@ -163,6 +163,14 @@ class StaticHTest extends TestCase
     }
 
     #[Test]
+    public function it_returns_the_eager_load_string_with_columns(): void
+    {
+        $this->assertSame('staticHPost:id,name', StaticHPost::withColumns('id', 'name'));
+        $this->assertSame('staticHPost:id,name,slug', StaticHPost::withColumns('id', ['name', ['slug']]));
+        $this->assertSame('staticHAdminPost:id', StaticHAdminPost::withColumns('id'));
+    }
+
+    #[Test]
     public function it_returns_the_plural_relation_name(): void
     {
         $this->assertSame('staticHPosts', StaticHPost::plural());

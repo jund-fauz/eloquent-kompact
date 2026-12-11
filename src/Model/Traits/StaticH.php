@@ -9,6 +9,9 @@ use JundFauz\EloquentKompact\Builder\Str;
 use JundFauz\EloquentKompact\Column\Convert;
 use JundFauz\EloquentKompact\Query\RawQuery;
 use JundFauz\EloquentKompact\Relation\Arrange;
+use function JundFauz\EloquentKompact\Array\flat;
+use function JundFauz\EloquentKompact\concat_by;
+use function JundFauz\EloquentKompact\String\concat;
 
 trait StaticH
 {
@@ -152,6 +155,19 @@ trait StaticH
             ->addNamespaceAtStart(config('eloquent-kompact.path.model'));
 
         return class_exists($modelClass) ? $modelClass : null;
+    }
+
+    /**
+     * Eager-load string for this model's singular relation name limited to `$columns`, e.g. 'user:id,name'.
+     *
+     * @param string|array ...$columns
+     * @return string
+     * @final
+     */
+    public static function withColumns(string|array ...$columns): string
+    {
+        flat($columns);
+        return concat_by(':', static::singular(), concat_by(',', $columns));
     }
 
     /**
