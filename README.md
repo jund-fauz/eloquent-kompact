@@ -952,7 +952,7 @@ In the table, `x` is the current subject.
 | Method | Result |
 | --- | --- |
 | `zeroIfNull()` | `COALESCE(x, 0)` |
-| `replaceIfNull($value)` | `NULLIF(x, value)` |
+| `replaceIfNull(...$values)` | `COALESCE(x, value, ...)`; uses the first non-null value |
 | `isNull()` | `x IS NULL` |
 | `isNotNull()` | `x IS NOT NULL` |
 | `isZeroOrNull(...$columns)` | `x = 0 OR x IS NULL OR a = 0 OR a IS NULL ...` |
@@ -1049,9 +1049,9 @@ Enums used by the methods above (namespace `JundFauz\EloquentKompact\Query`):
 ```php
 use JundFauz\EloquentKompact\Query\Interval;
 
-// Count non-empty values of a column
-RawQuery::create('email')->replaceIfNull(RawQuery::string())->count()->as('email_count')->build();
-// COUNT(NULLIF(email, '')) AS email_count
+// Use the first non-null value
+RawQuery::create('nickname')->replaceIfNull(RawQuery::string('Guest'))->build();
+// COALESCE(nickname, 'Guest')
 
 // Days left until due date
 RawQuery::create('due_date')->diff(RawQuery::now())->as('days_left')->build();

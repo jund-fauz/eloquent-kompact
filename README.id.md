@@ -952,7 +952,7 @@ Di tabel ini, `x` adalah subjek saat ini.
 | Method | Hasil |
 | --- | --- |
 | `zeroIfNull()` | `COALESCE(x, 0)` |
-| `replaceIfNull($value)` | `NULLIF(x, value)` |
+| `replaceIfNull(...$values)` | `COALESCE(x, value, ...)`; memakai nilai pertama yang tidak null |
 | `isNull()` | `x IS NULL` |
 | `isNotNull()` | `x IS NOT NULL` |
 | `isZeroOrNull(...$columns)` | `x = 0 OR x IS NULL OR a = 0 OR a IS NULL ...` |
@@ -1049,9 +1049,9 @@ Enum yang dipakai method di atas (namespace `JundFauz\EloquentKompact\Query`):
 ```php
 use JundFauz\EloquentKompact\Query\Interval;
 
-// Menghitung nilai kolom yang tidak kosong
-RawQuery::create('email')->replaceIfNull(RawQuery::string())->count()->as('email_count')->build();
-// COUNT(NULLIF(email, '')) AS email_count
+// Gunakan nilai pertama yang tidak null
+RawQuery::create('nickname')->replaceIfNull(RawQuery::string('Guest'))->build();
+// COALESCE(nickname, 'Guest')
 
 // Sisa hari sampai jatuh tempo
 RawQuery::create('due_date')->diff(RawQuery::now())->as('days_left')->build();
