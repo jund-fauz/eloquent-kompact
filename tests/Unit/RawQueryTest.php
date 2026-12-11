@@ -83,6 +83,12 @@ class RawQueryTest extends TestCase
         yield 'as builder' => [RawQuery::create('price')->as(RawQuery::create('total')), 'price AS total'];
         yield 'select' => [RawQuery::select('id', 'users'), 'SELECT id FROM users'];
         yield 'select many' => [RawQuery::select(['id', 'name'], 'users'), 'SELECT id, name FROM users'];
+        yield 'select aliased columns' => [RawQuery::select(['id' => 'user_id', 'name'], 'users'), 'SELECT id AS user_id, name FROM users'];
+        yield 'select aliased table' => [RawQuery::select('id', ['users' => 'u']), 'SELECT id FROM users AS u'];
+        yield 'join and on' => [
+            RawQuery::select('users.id', 'users')->join('posts')->on(RawQuery::create('users.id')->compare('posts.user_id')),
+            'SELECT users.id FROM users JOIN posts ON users.id = posts.user_id',
+        ];
         yield 'where' => [RawQuery::select('id', 'users')->where('active_is'), 'SELECT id FROM users WHERE active_is = ?'];
         yield 'where operator' => [RawQuery::select('id', 'users')->where('age', Operator::MoreThan, '17'), 'SELECT id FROM users WHERE age > 17'];
         yield 'in' => [RawQuery::create('id')->in('1, 2'), 'id IN (1, 2)'];

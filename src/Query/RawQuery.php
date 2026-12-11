@@ -9,7 +9,10 @@ use JundFauz\EloquentKompact\Builder\Str;
 use JundFauz\EloquentKompact\Column\Convert;
 use JundFauz\EloquentKompact\Internal\Concerns\Builder;
 use JundFauz\EloquentKompact\Internal\Database\Driver;
+use function JundFauz\EloquentKompact\Array\map;
+use function JundFauz\EloquentKompact\Array\normalize;
 use function JundFauz\EloquentKompact\Array\wrap;
+use function JundFauz\EloquentKompact\concat_by;
 use function JundFauz\EloquentKompact\is_not_null;
 use function JundFauz\EloquentKompact\String\concat;
 use function JundFauz\EloquentKompact\word_concat;
@@ -31,15 +34,28 @@ class RawQuery extends Builder implements Expression
     /**
      * Build a `SELECT ... FROM ...` query expression.
      *
-     * @param string|array<int, string> $column
-     * @param string $table
+     * @param string|array<string|int, string> $column
+     * @param string|array<string|int, string> $table
      * @return static
      */
-    public static function select(string|array $column, string $table): static
+    public static function select(string|array $column, string|array $table): static
     {
         return Str::of('SELECT')
-            ->addWord(join(', ', wrap($column)), 'FROM', $table)
+            ->addWord(concat_by(', ', self::addAsIfArray($column)), 'FROM', self::addAsIfArray($table))
             ->asRawQuery();
+    }
+
+    /**
+     * Add aliases from associative array keys while keeping list values as-is.
+     *
+     * @param string|array<string|int, string> $whatever
+     * @return string|array<int, string|self>
+     */
+    private static function addAsIfArray(string|array $whatever): string|array
+    {
+        return is_array($whatever)
+            ? normalize(map($whatever, fn ($value, $key) => is_string($key) ? RawQuery::create($key)->as($value) : $value))
+            : $whatever;
     }
 
     /**
@@ -550,6 +566,28 @@ class RawQuery extends Builder implements Expression
     public function addConstraint(string $constraintName, string|self $condition): static
     {
         return $this->set("$this ADD CONSTRAINT $constraintName CHECK ($condition)");
+    }
+
+    /**
+     * Append a `JOIN` clause for the given table.
+     *
+     * @param string $table
+     * @return static
+     */
+    public function join(string $table): static
+    {
+        return $this->set(word_concat($this, 'JOIN', $table));
+    }
+
+    /**
+     * Append an `ON` clause for the given condition.
+     *
+     * @param string|self $columnName
+     * @return static
+     */
+    public function on(string|self $columnName): static
+    {
+        return $this->set(word_concat($this, 'ON', $columnName));
     }
 
     /**
