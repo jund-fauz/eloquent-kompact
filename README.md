@@ -648,6 +648,7 @@ BlogPost::singular();          // blogPost
 BlogPost::plural();            // blogPosts
 BlogPost::singular('latest');  // latestBlogPost
 BlogPost::plural('latest');    // latestBlogPosts
+BlogPost::pluralTo(User::class, 'roles'); // blogPosts.users.roles
 
 // The foreign key column of the model
 BlogPost::foreign();           // blog_post_id
@@ -667,15 +668,17 @@ User::relationTo(BlogPost::class);        // user.blogPost
 User::columnTo('name', 'roles');          // user.roles.name
 User::columnTo('title', BlogPost::class); // user.blogPost.title
 User::relationTo(['latest' => BlogPost::class]); // user.latestBlogPost
+User::pluralTo(BlogPost::class, 'comments'); // users.blogPosts.comments
 
 Order::with(User::relationTo('roles'));   // order → user → roles
 User::withColumns('id', 'name');          // user:id,name (eager load limited to columns)
+User::withColumnsTo(['id', 'title'], BlogPost::class); // user.blogPost:id,title
 
 // In a migration: the model of the table being built, or null
 Post::getModel($table);        // App\Models\Post
 ```
 
-`singular()`, `plural()`, `foreign()`, `relationTo()` and `columnTo()` use the name of the class they are called on, so a subclass gives its own name, and a morph alias is not used. They do not create the model or read the database, so they are safe in a migration. `foreign()` always ends with `_id`, even for a model with another primary key, unlike Eloquent's `getForeignKey()`. In a path, a class becomes a singular name and any other string is kept as it is, so write a plural relation as a string (`'roles'`). A prefixed relation is written as `[prefix => model class]`, see [`Convert`](#migration-helpers).
+`singular()`, `plural()`, `foreign()`, `relationTo()` and `columnTo()` use the name of the class they are called on, so a subclass gives its own name, and a morph alias is not used. `pluralTo()` makes every model class passed to it plural; other strings stay unchanged. These methods do not read the database, so they are safe in a migration. `foreign()` always ends with `_id`, even for a model with another primary key, unlike Eloquent's `getForeignKey()`. In a path, a class becomes a singular name and any other string is kept as it is, so write a plural relation as a string (`'roles'`). A prefixed relation is written as `[prefix => model class]`, see [`Convert`](#migration-helpers).
 
 `foreignFrom()` and `qualify()` return a [`RawQuery`](#rawquery) that is already quoted by the grammar of the connection of the model, with its table prefix, so it stays right in a join and through a chain. They use the `$table` of the model, and a column that already has a table (`other.name`) keeps it. They create the model, without reading the database. An empty column gives invalid SQL. `pluck()` looks for a property with the quotes in its name and fails, so write the column as a string there: `pluck('blog_posts.title')`.
 

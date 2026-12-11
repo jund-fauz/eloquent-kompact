@@ -648,6 +648,7 @@ BlogPost::singular();          // blogPost
 BlogPost::plural();            // blogPosts
 BlogPost::singular('latest');  // latestBlogPost
 BlogPost::plural('latest');    // latestBlogPosts
+BlogPost::pluralTo(User::class, 'roles'); // blogPosts.users.roles
 
 // Kolom foreign key model
 BlogPost::foreign();           // blog_post_id
@@ -667,15 +668,17 @@ User::relationTo(BlogPost::class);        // user.blogPost
 User::columnTo('name', 'roles');          // user.roles.name
 User::columnTo('title', BlogPost::class); // user.blogPost.title
 User::relationTo(['latest' => BlogPost::class]); // user.latestBlogPost
+User::pluralTo(BlogPost::class, 'comments'); // users.blogPosts.comments
 
 Order::with(User::relationTo('roles'));   // order → user → roles
 User::withColumns('id', 'name');          // user:id,name (eager load dibatasi ke kolom)
+User::withColumnsTo(['id', 'title'], BlogPost::class); // user.blogPost:id,title
 
 // Di migration: model dari tabel yang sedang dibuat, atau null
 Post::getModel($table);        // App\Models\Post
 ```
 
-`singular()`, `plural()`, `foreign()`, `relationTo()` dan `columnTo()` memakai nama class tempat method dipanggil, jadi subclass memberikan namanya sendiri, dan morph alias tidak dipakai. Method-method ini tidak membuat model atau membaca database, jadi aman dipakai di migration. `foreign()` selalu diakhiri `_id`, bahkan untuk model dengan primary key lain, berbeda dengan `getForeignKey()` milik Eloquent. Dalam path, class menjadi nama tunggal dan string lain dipakai apa adanya, jadi tulis relasi jamak sebagai string (`'roles'`). Relasi dengan prefix ditulis sebagai `[prefix => class model]`, lihat [`Convert`](#helper-migration).
+`singular()`, `plural()`, `foreign()`, `relationTo()` dan `columnTo()` memakai nama class tempat method dipanggil, jadi subclass memberikan namanya sendiri, dan morph alias tidak dipakai. `pluralTo()` membuat setiap class model yang diberikan menjadi jamak; string lainnya tetap apa adanya. Method-method ini tidak membaca database, jadi aman dipakai di migration. `foreign()` selalu diakhiri `_id`, bahkan untuk model dengan primary key lain, berbeda dengan `getForeignKey()` milik Eloquent. Dalam path, class menjadi nama tunggal dan string lain dipakai apa adanya, jadi tulis relasi jamak sebagai string (`'roles'`). Relasi dengan prefix ditulis sebagai `[prefix => class model]`, lihat [`Convert`](#helper-migration).
 
 `foreignFrom()` dan `qualify()` mengembalikan [`RawQuery`](#rawquery) yang sudah di-quote oleh grammar koneksi model, beserta table prefix-nya, jadi tetap benar di join dan sepanjang chain. Keduanya memakai `$table` model, dan kolom yang sudah punya tabel (`other.name`) tetap memakai tabel itu. Keduanya membuat model, tanpa membaca database. Kolom kosong menghasilkan SQL yang tidak valid. `pluck()` mencari property dengan tanda kutip di namanya dan gagal, jadi tulis kolomnya sebagai string di sana: `pluck('blog_posts.title')`.
 
