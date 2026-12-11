@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.18.0] - 2026-12-11
+
+### Added
+
+- `RawQuery::then()` appends a column expression to the current expression, separated by a comma.
+
+### Documentation
+
+- Documented `RawQuery::then()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added `RawQueryTest` coverage for `then()` with string and `RawQuery` operands.
+
 ## [3.17.0] - 2026-12-11
 
 ### Added
@@ -3108,7 +3122,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.17.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.18.0...HEAD
+[3.18.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.17.0...v3.18.0
 [3.17.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.16.0...v3.17.0
 [3.16.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.15.0...v3.16.0
 [3.15.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.14.0...v3.15.0
