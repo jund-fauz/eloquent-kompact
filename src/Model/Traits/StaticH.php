@@ -9,9 +9,7 @@ use JundFauz\EloquentKompact\Builder\Str;
 use JundFauz\EloquentKompact\Column\Convert;
 use JundFauz\EloquentKompact\Query\RawQuery;
 use JundFauz\EloquentKompact\Relation\Arrange;
-use function JundFauz\EloquentKompact\Array\flat;
 use function JundFauz\EloquentKompact\concat_by;
-use function JundFauz\EloquentKompact\String\concat;
 
 trait StaticH
 {
@@ -70,6 +68,18 @@ trait StaticH
     public static function plural(?string $prefix = null): string
     {
         return Convert::modelToRelation($prefix ? [$prefix => static::class] : static::class, true);
+    }
+
+    /**
+     * Plural relation path assembled from model classes or relation names.
+     *
+     * @param string|array ...$modelClasses
+     * @return string
+     * @final
+     */
+    public static function pluralTo(string|array ...$modelClasses): string
+    {
+        return Arrange::relations('', ...$modelClasses);
     }
 
     /**
@@ -166,8 +176,20 @@ trait StaticH
      */
     public static function withColumns(string|array ...$columns): string
     {
-        flat($columns);
         return concat_by(':', static::singular(), concat_by(',', $columns));
+    }
+
+    /**
+     * Eager-load string for a relation path limited to `$columns`.
+     *
+     * @param string|array $columns
+     * @param string|array ...$relationClasses
+     * @return string
+     * @final
+     */
+    public static function withColumnsTo(string|array $columns, string|array ...$relationClasses): string
+    {
+        return concat_by(':', self::relationTo(...$relationClasses), concat_by(',', $columns));
     }
 
     /**

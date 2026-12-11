@@ -168,6 +168,8 @@ class StaticHTest extends TestCase
         $this->assertSame('staticHPost:id,name', StaticHPost::withColumns('id', 'name'));
         $this->assertSame('staticHPost:id,name,slug', StaticHPost::withColumns('id', ['name', ['slug']]));
         $this->assertSame('staticHAdminPost:id', StaticHAdminPost::withColumns('id'));
+        $this->assertSame('staticHPost.staticHCategory:id,name', StaticHPost::withColumnsTo(['id', 'name'], StaticHCategory::class));
+        $this->assertSame('staticHPost.roles:id,name', StaticHPost::withColumnsTo(['id', 'name'], 'roles'));
     }
 
     #[Test]
@@ -175,6 +177,14 @@ class StaticHTest extends TestCase
     {
         $this->assertSame('staticHPosts', StaticHPost::plural());
         $this->assertSame('staticHCategories', StaticHCategory::plural());
+    }
+
+    #[Test]
+    public function it_builds_a_plural_relation_path_from_model_classes(): void
+    {
+        $this->assertSame('staticHPosts.staticHCategories', StaticHPost::pluralTo(StaticHPost::class, StaticHCategory::class));
+        $this->assertSame('staticHPosts.roles', StaticHPost::pluralTo(StaticHPost::class, 'roles'));
+        $this->assertSame('latestStaticHPosts', StaticHPost::pluralTo(['latest' => StaticHPost::class]));
     }
 
     #[Test]
