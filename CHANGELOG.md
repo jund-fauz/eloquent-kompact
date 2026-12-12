@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `RawQuery::replaceIfNull()` uses `COALESCE()` to return the first non-null value and accepts multiple fallback expressions.
+- **Breaking:** `RawQuery::replaceIfNull()` now uses `COALESCE()` to return the first non-null value instead of using `NULLIF()` to turn a matching value into `NULL`. It also accepts multiple fallback expressions.
 
 ### Documentation
 
