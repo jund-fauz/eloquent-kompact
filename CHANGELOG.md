@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.0] - 2026-12-12
+
+### Added
+
+- Added `RawQuery::nullIfSameWith()` to return `NULLIF()` for the current expression and another column or expression.
+
+### Documentation
+
+- Documented `nullIfSameWith()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added `RawQueryTest` coverage for `nullIfSameWith()` with string and `RawQuery` operands.
+
 ## [3.21.0] - 2026-12-12
 
 ### Added
@@ -3164,7 +3178,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.21.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.22.0...HEAD
+[3.22.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.21.0...v3.22.0
 [3.21.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.20.0...v3.21.0
 [3.20.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.19.0...v3.20.0
 [3.19.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.18.0...v3.19.0
