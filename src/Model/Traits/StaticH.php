@@ -71,7 +71,7 @@ trait StaticH
     }
 
     /**
-     * Plural relation path assembled from model classes or relation names.
+     * Plural relation path starting from this model and continuing through model classes or relation names.
      *
      * @param string|array ...$modelClasses
      * @return string
@@ -79,7 +79,11 @@ trait StaticH
      */
     public static function pluralTo(string|array ...$modelClasses): string
     {
-        return Arrange::relations('', ...$modelClasses);
+        if (($modelClasses[0] ?? null) === static::class) {
+            array_shift($modelClasses);
+        }
+
+        return Arrange::relations('', static::class, ...$modelClasses);
     }
 
     /**

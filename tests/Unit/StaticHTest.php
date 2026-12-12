@@ -182,9 +182,11 @@ class StaticHTest extends TestCase
     #[Test]
     public function it_builds_a_plural_relation_path_from_model_classes(): void
     {
+        $this->assertSame('staticHPosts.staticHCategories', StaticHPost::pluralTo(StaticHCategory::class));
         $this->assertSame('staticHPosts.staticHCategories', StaticHPost::pluralTo(StaticHPost::class, StaticHCategory::class));
+        $this->assertSame('staticHPosts', StaticHPost::pluralTo());
         $this->assertSame('staticHPosts.roles', StaticHPost::pluralTo(StaticHPost::class, 'roles'));
-        $this->assertSame('latestStaticHPosts', StaticHPost::pluralTo(['latest' => StaticHPost::class]));
+        $this->assertSame('staticHPosts.latestStaticHPosts', StaticHPost::pluralTo(['latest' => StaticHPost::class]));
     }
 
     #[Test]
