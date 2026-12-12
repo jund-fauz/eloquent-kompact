@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.20.0] - 2026-12-12
+
+### Added
+
+- `StaticH::pluralTo()` now starts the relation path with the calling model, matching the documented examples while avoiding duplication when the calling class is explicitly passed first.
+
+### Documentation
+
+- Clarified how `pluralTo()` builds paths in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added `StaticHTest` coverage for `pluralTo()` with an implicit starting model, no further models, and an explicitly repeated starting class.
+
 ## [3.19.0] - 2026-12-12
 
 ### Changed
@@ -3136,7 +3150,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.19.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.20.0...HEAD
+[3.20.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.19.0...v3.20.0
 [3.19.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.18.0...v3.19.0
 [3.18.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.17.0...v3.18.0
 [3.17.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.16.0...v3.17.0
