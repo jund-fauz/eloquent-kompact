@@ -10,6 +10,7 @@ Run the release procedure for `jund-fauz/eloquent-kompact`. Bump: `$ARGUMENTS` (
 - Follow the checking rules in `CLAUDE.md`: re-read all involved files directly from disk (not from a previous turn's memory), and do not modify `src/` before the user decides.
 - `git status -sb` and `git log --oneline -10` — understand the unreleased changes.
 - `git fetch origin` then `git log v<last-version>..HEAD --oneline` to see changes since the last tag (read the last tag from `git tag --sort=-v:refname | head` or `gh release list --repo jund-fauz/eloquent-kompact`).
+- Determine the proposed semver bump from the changes. If it requires a major release, stop here and ask for the user's explicit approval before preparing release-specific tests, edits, documentation, or other release materials. Do not infer approval from the `/release` request itself.
 
 ## 2. Tests
 
@@ -25,8 +26,7 @@ Run the release procedure for `jund-fauz/eloquent-kompact`. Bump: `$ARGUMENTS` (
 
 - Breaking change → major; new feature → minor; fix only → patch.
 - Write the version without the `v` prefix for CHANGELOG (e.g. `1.20.0`), and with the `v` prefix for the git tag (`v1.20.0`).
-- For a major release, prepare migration guidance in `UPGRADE.md` and `UPGRADE.id.md`, keeping both languages in sync.
-- A major release requires the user's explicit approval. Prepare the release changes and upgrade guides first, then ask for approval before committing the release changelog, creating or moving a tag, pushing release changes, or publishing on GitHub. Do not infer approval from the `/release` request itself.
+- After approval for a major release, prepare migration guidance in `UPGRADE.md` and `UPGRADE.id.md`, keeping both languages in sync.
 
 ## 4. Update CHANGELOG.md
 
