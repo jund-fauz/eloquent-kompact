@@ -23,6 +23,8 @@ class RawQueryTest extends TestCase
         yield 'zeroIfNull' => [RawQuery::create('price')->zeroIfNull(), 'COALESCE(price, 0)'];
         yield 'replaceIfNull' => [RawQuery::create('email')->replaceIfNull("''"), "COALESCE(email, '')"];
         yield 'replaceIfNull many' => [RawQuery::create('name')->replaceIfNull('username', "'Guest'"), "COALESCE(name, username, 'Guest')"];
+        yield 'nullIfSameWith' => [RawQuery::create('value')->nullIfSameWith('another_value'), 'NULLIF(value, another_value)'];
+        yield 'nullIfSameWith builder' => [RawQuery::create('value')->nullIfSameWith(RawQuery::create('another_value')->max()), 'NULLIF(value, MAX(another_value))'];
         yield 'isNull' => [RawQuery::create('deleted_at')->isNull(), 'deleted_at IS NULL'];
         yield 'isNotNull' => [RawQuery::create('deleted_at')->isNotNull(), 'deleted_at IS NOT NULL'];
         yield 'isNotNull in and' => [

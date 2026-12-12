@@ -80,6 +80,17 @@ class RawQuery extends Builder implements Expression
     }
 
     /**
+     * Return `NULLIF(current expression, $anotherColumn)`.
+     *
+     * @param string|self $anotherColumn
+     * @return static
+     */
+    public function nullIfSameWith(string|self $anotherColumn): static
+    {
+        return $this->set("NULLIF($this, $anotherColumn)");
+    }
+
+    /**
      * Build a condition checking whether the current expression and/or given columns equal 0 or `NULL`.
      *
      * @param string|self ...$columnNames
