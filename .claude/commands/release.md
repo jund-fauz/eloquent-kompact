@@ -25,6 +25,8 @@ Run the release procedure for `jund-fauz/eloquent-kompact`. Bump: `$ARGUMENTS` (
 
 - Breaking change → major; new feature → minor; fix only → patch.
 - Write the version without the `v` prefix for CHANGELOG (e.g. `1.20.0`), and with the `v` prefix for the git tag (`v1.20.0`).
+- For a major release, prepare migration guidance in `UPGRADE.md` and `UPGRADE.id.md`, keeping both languages in sync.
+- A major release requires the user's explicit approval. Prepare the release changes and upgrade guides first, then ask for approval before committing the release changelog, creating or moving a tag, pushing release changes, or publishing on GitHub. Do not infer approval from the `/release` request itself.
 
 ## 4. Update CHANGELOG.md
 
