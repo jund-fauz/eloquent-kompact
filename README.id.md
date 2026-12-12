@@ -954,7 +954,7 @@ Di tabel ini, `x` adalah subjek saat ini.
 | --- | --- |
 | `zeroIfNull()` | `COALESCE(x, 0)` |
 | `replaceIfNull(...$values)` | `COALESCE(x, value, ...)`; memakai nilai pertama yang tidak null |
-| `nullIfSameWith($other)` | `NULLIF(x, other)`; menghasilkan `NULL` jika kedua ekspresi sama |
+| `nullIfSameWith($other)` | `NULLIF(x, other)`; menghasilkan `NULL` jika kedua ekspresi sama. Ini menggantikan perilaku lama `replaceIfNull()` yang memakai `NULLIF()`; sekarang `replaceIfNull()` memakai `COALESCE()` |
 | `isNull()` | `x IS NULL` |
 | `isNotNull()` | `x IS NOT NULL` |
 | `isZeroOrNull(...$columns)` | `x = 0 OR x IS NULL OR a = 0 OR a IS NULL ...` |

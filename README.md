@@ -954,7 +954,7 @@ In the table, `x` is the current subject.
 | --- | --- |
 | `zeroIfNull()` | `COALESCE(x, 0)` |
 | `replaceIfNull(...$values)` | `COALESCE(x, value, ...)`; uses the first non-null value |
-| `nullIfSameWith($other)` | `NULLIF(x, other)`; returns `NULL` when both expressions are equal |
+| `nullIfSameWith($other)` | `NULLIF(x, other)`; returns `NULL` when both expressions are equal. This replaces the former `NULLIF()` behavior of `replaceIfNull()`; `replaceIfNull()` now uses `COALESCE()` |
 | `isNull()` | `x IS NULL` |
 | `isNotNull()` | `x IS NOT NULL` |
 | `isZeroOrNull(...$columns)` | `x = 0 OR x IS NULL OR a = 0 OR a IS NULL ...` |
