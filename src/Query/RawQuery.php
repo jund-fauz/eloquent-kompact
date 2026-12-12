@@ -611,6 +611,17 @@ class RawQuery extends Builder implements Expression
     }
 
     /**
+     * Build a `ROW_NUMBER() OVER (...)` window expression.
+     *
+     * @param string|self $overWhat
+     * @return static
+     */
+    public static function rowNumber(string|self $overWhat = ''): static
+    {
+        return static::create("ROW_NUMBER() OVER($overWhat)");
+    }
+
+    /**
      * Convert the current raw query expression into a Kompact `Str` instance.
      *
      * @return Str
