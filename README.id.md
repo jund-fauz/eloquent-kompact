@@ -659,6 +659,7 @@ User::foreignFrom(BlogPost::class);           // "blog_posts"."user_id"
 User::foreignFrom(BlogPost::class, 'author'); // "blog_posts"."author_user_id"
 BlogPost::qualify('title');                   // "blog_posts"."title"
 BlogPost::qualify('qty')->zeroIfNull()->sum()->as('total'); // SUM(COALESCE("blog_posts"."qty", 0)) AS total
+Stock::qualifyTo('carat', Carat::class);      // "stocks"."carats"."carat"
 
 User::leftJoin('blog_posts', 'users.id', '=', User::foreignFrom(BlogPost::class));
 
@@ -680,7 +681,7 @@ Post::getModel($table);        // App\Models\Post
 
 `singular()`, `plural()`, `foreign()`, `relationTo()` dan `columnTo()` memakai nama class tempat method dipanggil, jadi subclass memberikan namanya sendiri, dan morph alias tidak dipakai. `pluralTo()` memulai path dengan model tempat method dipanggil, lalu membuat setiap class model yang diberikan menjadi jamak; string lainnya tetap apa adanya. Untuk kompatibilitas, class pemanggil yang diberikan sebagai argumen pertama tidak akan digandakan. Method-method ini tidak membaca database, jadi aman dipakai di migration. `foreign()` selalu diakhiri `_id`, bahkan untuk model dengan primary key lain, berbeda dengan `getForeignKey()` milik Eloquent. Dalam path, class menjadi nama tunggal dan string lain dipakai apa adanya, jadi tulis relasi jamak sebagai string (`'roles'`). Relasi dengan prefix ditulis sebagai `[prefix => class model]`, lihat [`Convert`](#helper-migration).
 
-`foreignFrom()` dan `qualify()` mengembalikan [`RawQuery`](#rawquery) yang sudah di-quote oleh grammar koneksi model, beserta table prefix-nya, jadi tetap benar di join dan sepanjang chain. Keduanya memakai `$table` model, dan kolom yang sudah punya tabel (`other.name`) tetap memakai tabel itu. Keduanya membuat model, tanpa membaca database. Kolom kosong menghasilkan SQL yang tidak valid. `pluck()` mencari property dengan tanda kutip di namanya dan gagal, jadi tulis kolomnya sebagai string di sana: `pluck('blog_posts.title')`.
+`foreignFrom()`, `qualify()`, dan `qualifyTo()` mengembalikan [`RawQuery`](#rawquery) yang sudah di-quote oleh grammar koneksi model, beserta table prefix-nya, jadi tetap benar di join dan sepanjang chain. `qualify()` memakai `$table` model ini; `qualifyTo()` memulai dari tabel model ini lalu menambahkan tabel setiap model yang diberikan sebelum kolom. Method-method ini membuat model, tanpa membaca database. Kolom kosong menghasilkan SQL yang tidak valid. `pluck()` mencari property dengan tanda kutip di namanya dan gagal, jadi tulis kolomnya sebagai string di sana: `pluck('blog_posts.title')`.
 
 ### ViewedId
 
