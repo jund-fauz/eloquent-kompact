@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.23.0] - 2026-12-12
+
+### Added
+
+- Added `RawQuery::rowNumber()` to build a `ROW_NUMBER() OVER(...)` window expression.
+
+### Documentation
+
+- Documented `rowNumber()` in `README.md` and `README.id.md`.
+- Clarified that `nullIfSameWith()` replaces the former `NULLIF()` behavior of `replaceIfNull()`.
+
+### Tests
+
+- Added `RawQueryTest` coverage for `rowNumber()` with empty, string, and `RawQuery` window clauses.
+
 ## [3.22.0] - 2026-12-12
 
 ### Added
@@ -3178,7 +3193,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.22.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.23.0...HEAD
+[3.23.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.22.0...v3.23.0
 [3.22.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.21.0...v3.22.0
 [3.21.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.20.0...v3.21.0
 [3.20.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.19.0...v3.20.0
