@@ -983,13 +983,14 @@ In the table, `x` is the current subject.
 
 ### Static helpers
 
-`now()`, `string()` and `queryConcat()` return a plain `string`, to be used as an operand or as the starting expression of `create()`. `relations()`, `flexibleCase()`, `select()`, `recursive()` and `recursiveUnion()` return a `RawQuery`, so the chain can go on (call `build()` for a `string`).
+`now()`, `string()` and `queryConcat()` return a plain `string`, to be used as an operand or as the starting expression of `create()`. `rowNumber()`, `relations()`, `flexibleCase()`, `select()`, `recursive()` and `recursiveUnion()` return a `RawQuery`, so the chain can go on (call `build()` for a `string`).
 
 | Helper | Result |
 | --- | --- |
 | `RawQuery::now()` | `NOW()`; SQLite: `CURRENT_TIMESTAMP` |
 | `RawQuery::string($value)` | Escaped string literal, e.g. `'available'`. Without an argument: `''` |
 | `RawQuery::queryConcat(...$expressions)` | Expressions joined with a space |
+| `RawQuery::rowNumber($overWhat = '')` | `ROW_NUMBER() OVER(...)`, with optional window clause content such as `ORDER BY created_at` |
 | `RawQuery::relations($column, $model)` | Column with the table named after one model, e.g. `relations('name', BlogPost::class)` → `blog_posts.name`; `['latest' => Post::class]` gives `latest_posts`, and an empty column gives only the table. It is not quoted, does not get the table prefix and does not read the `$table` of the model; use [`qualify()`](#statich) for that |
 | `RawQuery::select($columns, $table)` | `SELECT a, b FROM table`; columns and table can be strings or arrays, with associative arrays mapping names to aliases |
 | `RawQuery::join($table)->on($condition)` | Appends a `JOIN table ON condition` clause |

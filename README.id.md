@@ -983,13 +983,14 @@ Di tabel ini, `x` adalah subjek saat ini.
 
 ### Helper statis
 
-`now()`, `string()` dan `queryConcat()` mengembalikan `string` biasa, untuk dipakai sebagai operand atau sebagai ekspresi awal `create()`. `relations()`, `flexibleCase()`, `select()`, `recursive()` dan `recursiveUnion()` mengembalikan `RawQuery`, jadi chain bisa dilanjutkan (panggil `build()` untuk `string`).
+`now()`, `string()` dan `queryConcat()` mengembalikan `string` biasa, untuk dipakai sebagai operand atau sebagai ekspresi awal `create()`. `rowNumber()`, `relations()`, `flexibleCase()`, `select()`, `recursive()` dan `recursiveUnion()` mengembalikan `RawQuery`, jadi chain bisa dilanjutkan (panggil `build()` untuk `string`).
 
 | Helper | Hasil |
 | --- | --- |
 | `RawQuery::now()` | `NOW()`; SQLite: `CURRENT_TIMESTAMP` |
 | `RawQuery::string($value)` | String literal yang di-escape, misalnya `'available'`. Tanpa argumen: `''` |
 | `RawQuery::queryConcat(...$expressions)` | Ekspresi digabung dengan spasi |
+| `RawQuery::rowNumber($overWhat = '')` | `ROW_NUMBER() OVER(...)`, dengan konten klausa window opsional seperti `ORDER BY created_at` |
 | `RawQuery::relations($column, $model)` | Kolom dengan tabel yang dinamai dari satu model, misalnya `relations('name', BlogPost::class)` → `blog_posts.name`; `['latest' => Post::class]` menghasilkan `latest_posts`, dan kolom kosong hanya menghasilkan tabelnya. Tidak di-quote, tidak mendapat table prefix dan tidak membaca `$table` model; pakai [`qualify()`](#statich) untuk itu |
 | `RawQuery::select($columns, $table)` | `SELECT a, b FROM table`; kolom dan tabel dapat berupa string atau array, dengan array asosiatif untuk memetakan nama ke alias |
 | `RawQuery::join($table)->on($condition)` | Menambahkan klausa `JOIN table ON condition` |
