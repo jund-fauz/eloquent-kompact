@@ -154,6 +154,31 @@ trait StaticH
     }
 
     /**
+     * Grammar-wrapped column path starting with this model's table and continuing through the given model tables.
+     *
+     * @param string $column
+     * @param class-string<Model> ...$modelClasses
+     * @return RawQuery
+     * @final
+     */
+    public static function qualifyTo(string $column, string ...$modelClasses): RawQuery
+    {
+        /** @var Model $model */
+        $model = new static;
+        $tables = [$model->getTable()];
+
+        foreach ($modelClasses as $modelClass) {
+            /** @var Model $relatedModel */
+            $relatedModel = new $modelClass;
+            $tables[] = $relatedModel->getTable();
+        }
+
+        return RawQuery::create(
+            $model->getConnection()->getQueryGrammar()->wrap(concat_by('.', [...$tables, $column]))
+        );
+    }
+
+    /**
      * Model FQCN corresponding to the blueprint's table under `path.model`, or null if the class does not exist.
      *
      * @param Blueprint $column

@@ -48,6 +48,15 @@ class StaticHTest extends TestCase
     }
 
     #[Test]
+    public function it_qualifies_a_column_through_model_tables(): void
+    {
+        $this->assertSame(
+            '"static_h_posts"."static_h_categories"."name"',
+            StaticHPost::qualifyTo('name', StaticHCategory::class)->build(),
+        );
+    }
+
+    #[Test]
     public function it_continues_a_raw_query_chain_from_a_qualified_column(): void
     {
         $this->assertSame(
