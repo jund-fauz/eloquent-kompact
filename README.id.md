@@ -1318,6 +1318,7 @@ Di `JundFauz\EloquentKompact\Array`.
 | `pull_list(&$array, ...$keys)` | `pull()`, tapi beberapa key menghasilkan list sesuai urutan yang diberikan, misalnya untuk `[$name, $email] = pull_list($data, 'name', 'email')` |
 | `compact($array, ...$keys)` | `[key => nilai]` untuk key-key array yang diberikan, `null` untuk yang tidak ada. Key bisa diberikan dalam array, dan key string, di dalam array atau sebagai named argument, dipakai sebagai alias-nya: `compact($data, 'a', ['x' => 'b'])` atau `compact($data, 'a', x: 'b')` → `['a' => …, 'x' => $data['b']]` |
 | `compact_and_unset(&$array, ...$keys)` | `compact()` yang juga meng-unset key-key yang diberikan dari array. Array-nya diambil by reference, jadi harus berupa variabel |
+| `unset_many(&$array, ...$keys)` | Meng-unset beberapa key dari array. Key juga bisa dikelompokkan dalam array bersarang, misalnya `unset_many($data, 'a', ['b', ['c']])`. |
 | `assign_as($value, ...$keys)` | `[key => value]` dengan nilai yang sama untuk setiap key, misalnya `assign_as(1, 'a', 'b')` → `['a' => 1, 'b' => 1]`; `[]` tanpa key |
 | `map($array, $callback)` | `array_map()` yang juga memberikan key: `map($array, fn ($value, $key) => "$key=$value")`. Hasilnya berupa list. Juga menerima urutan lama `map($callback, $array)` |
 | `flat(&$array)` | Meratakan array di tempat |

@@ -1318,6 +1318,7 @@ In `JundFauz\EloquentKompact\Array`.
 | `pull_list(&$array, ...$keys)` | `pull()`, but several keys give a list in the given order, e.g. for `[$name, $email] = pull_list($data, 'name', 'email')` |
 | `compact($array, ...$keys)` | `[key => value]` for the given keys of the array, `null` for a missing one. Keys can be given in an array, and a string key, in an array or as a named argument, is used as its alias: `compact($data, 'a', ['x' => 'b'])` or `compact($data, 'a', x: 'b')` → `['a' => …, 'x' => $data['b']]` |
 | `compact_and_unset(&$array, ...$keys)` | `compact()` that also unsets the given keys from the array. The array is taken by reference, so it has to be a variable |
+| `unset_many(&$array, ...$keys)` | Unsets multiple keys from an array. Keys can also be grouped in nested arrays, e.g. `unset_many($data, 'a', ['b', ['c']])`. |
 | `assign_as($value, ...$keys)` | `[key => value]` with the same value for every key, e.g. `assign_as(1, 'a', 'b')` → `['a' => 1, 'b' => 1]`; `[]` without keys |
 | `map($array, $callback)` | `array_map()` that also passes the key: `map($array, fn ($value, $key) => "$key=$value")`. The result is a list. Also accepts the legacy `map($callback, $array)` order |
 | `flat(&$array)` | Flattens the array in place |
