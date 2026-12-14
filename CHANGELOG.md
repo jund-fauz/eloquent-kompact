@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.25.0] - 2026-12-14
+
+### Added
+
+- Added `Operator::In` support to `RawQuery::compare()` and `RawQuery::where()`, wrapping the right-hand values or subquery in parentheses.
+
+### Documentation
+
+- Documented `Operator::In` support in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added `RawQueryTest` coverage for `Operator::In` with value lists and subqueries in `compare()` and `where()`.
+
 ## [3.24.0] - 2026-12-14
 
 ### Added
@@ -3207,7 +3221,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.24.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.25.0...HEAD
+[3.25.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.24.0...v3.25.0
 [3.24.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.23.0...v3.24.0
 [3.23.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.22.0...v3.23.0
 [3.22.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.21.0...v3.22.0
