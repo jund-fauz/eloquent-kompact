@@ -28,7 +28,7 @@ class IdeHelperCommandTest extends TestCase
     {
         $block = $this->invoke('renderMixin', 'App\Models\Post', [
             'authorUser' => ['type' => 'belongsTo', 'class' => 'App\Models\User'],
-            'comments' => ['type' => 'hasMany', 'class' => 'App\Models\Comment'],
+            'comments' => ['type' => 'hasMany', 'class' => IdeHelperPlainModel::class],
         ]);
 
         $this->assertSame(implode("\n", [
@@ -36,8 +36,8 @@ class IdeHelperCommandTest extends TestCase
             '    /**',
             '     * @property-read \App\Models\User|null $authorUser',
             '     * @method \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, \App\Models\Post> authorUser()',
-            '     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Comment> $comments',
-            '     * @method \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Comment, \App\Models\Post> comments()',
+            '     * @property-read \Illuminate\Database\Eloquent\Collection<int, \\'.IdeHelperPlainModel::class.'> $comments',
+            '     * @method \Illuminate\Database\Eloquent\Relations\HasMany<\\'.IdeHelperPlainModel::class.', \App\Models\Post> comments()',
             '     */',
             '    class _EK_Post {}',
             '}',
@@ -59,25 +59,38 @@ class IdeHelperCommandTest extends TestCase
     public function it_renders_belongs_to_many_relations_as_collections(): void
     {
         $block = $this->invoke('renderMixin', 'App\Models\Article', [
-            'labels' => ['type' => 'belongsToMany', 'class' => 'App\Models\Label'],
-            'customLabels' => ['type' => 'belongsToMany', 'class' => 'App\Models\Label', 'pivot' => 'App\Models\ArticleLabelConnector'],
+            'labels' => ['type' => 'belongsToMany', 'class' => IdeHelperKompactModel::class],
+            'customLabels' => ['type' => 'belongsToMany', 'class' => IdeHelperKompactModel::class, 'pivot' => 'App\Models\ArticleLabelConnector'],
         ]);
 
-        $this->assertStringContainsString('@property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Label> $labels', $block);
-        $this->assertStringContainsString('@method \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Label, \App\Models\Article> labels()', $block);
-        $this->assertStringContainsString('@method \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Label, \App\Models\Article, \App\Models\ArticleLabelConnector> customLabels()', $block);
+        $this->assertStringContainsString('@property-read \JundFauz\EloquentKompact\Model\Collection<int, \\'.IdeHelperKompactModel::class.'> $labels', $block);
+        $this->assertStringContainsString('@method \Illuminate\Database\Eloquent\Relations\BelongsToMany<\\'.IdeHelperKompactModel::class.', \App\Models\Article> labels()', $block);
+        $this->assertStringContainsString('@method \Illuminate\Database\Eloquent\Relations\BelongsToMany<\\'.IdeHelperKompactModel::class.', \App\Models\Article, \App\Models\ArticleLabelConnector> customLabels()', $block);
     }
 
     #[Test]
     public function it_adds_the_builder_of_the_related_model_to_the_relation_method(): void
     {
         $block = $this->invoke('renderMixin', 'App\Models\Post', [
-            'comments' => ['type' => 'hasMany', 'class' => 'App\Models\Comment', 'builder' => Builder::class],
+            'comments' => ['type' => 'hasMany', 'class' => IdeHelperKompactModel::class, 'builder' => Builder::class],
             'authorUser' => ['type' => 'belongsTo', 'class' => 'App\Models\User', 'builder' => null],
         ]);
 
-        $this->assertStringContainsString('     * @method \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Comment, \App\Models\Post>|\JundFauz\EloquentKompact\Model\Builder comments()', $block);
+        $this->assertStringContainsString('     * @method \Illuminate\Database\Eloquent\Relations\HasMany<\\'.IdeHelperKompactModel::class.', \App\Models\Post>|\JundFauz\EloquentKompact\Model\Builder comments()', $block);
         $this->assertStringContainsString('     * @method \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, \App\Models\Post> authorUser()', $block);
+    }
+
+    #[Test]
+    public function it_uses_the_related_models_custom_collection_for_morph_many(): void
+    {
+        $block = $this->invoke('renderMixin', IdeHelperKompactModel::class, [
+            'images' => ['type' => 'morphMany', 'class' => IdeHelperCustomCollectionModel::class],
+        ]);
+
+        $this->assertStringContainsString(
+            '@property-read \\'.IdeHelperCustomCollection::class.'<int, \\'.IdeHelperCustomCollectionModel::class.'> $images',
+            $block
+        );
     }
 
     #[Test]
@@ -103,6 +116,15 @@ class IdeHelperCommandTest extends TestCase
             '',
         ]), $this->invoke('renderFile', ['BLOCK']));
     }
+}
+
+class IdeHelperCustomCollection extends \Illuminate\Database\Eloquent\Collection
+{
+}
+
+class IdeHelperCustomCollectionModel extends Model
+{
+    protected static string $collectionClass = IdeHelperCustomCollection::class;
 }
 
 class IdeHelperKompactModel extends KompactModel

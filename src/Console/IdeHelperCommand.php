@@ -417,6 +417,17 @@ final class IdeHelperCommand extends Command
     }
 
     /**
+     * Resolve the collection returned by the related model.
+     *
+     * @param class-string<Model> $class
+     * @return class-string<\Illuminate\Database\Eloquent\Collection>
+     */
+    protected function collectionOf(string $class): string
+    {
+        return get_class((new $class)->newCollection());
+    }
+
+    /**
      * The builder that the related model really uses. Eloquent's own one is left out,
      * because `Relation` already exposes it through its `@mixin`.
      *
@@ -464,7 +475,7 @@ final class IdeHelperCommand extends Command
                 ' * @property-read \\',
                 in_array($type, self::SingularTypes, true)
                     ? "$class|null"
-                    : concat(namespace_concat('Illuminate', 'Database', 'Eloquent', 'Collection'), "<int, \\$class>"),
+                    : concat($this->collectionOf($class), "<int, \\$class>"),
                 " \$$name"
             );
             $generics = $pivot ? "<\\$class, \\$parent, \\$pivot>" : "<\\$class, \\$parent>";

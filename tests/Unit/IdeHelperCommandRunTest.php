@@ -144,8 +144,8 @@ class IdeHelperCommandRunTest extends TestCase
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\HasOne<$article, $writer>|$builder editorArticle()", $file);
 
         // hasMany, also with a prefix
-        $this->assertStringContainsString("@property-read \\Illuminate\\Database\\Eloquent\\Collection<int, $article> \$articles", $file);
-        $this->assertStringContainsString("@property-read \\Illuminate\\Database\\Eloquent\\Collection<int, $article> \$editorArticles", $file);
+        $this->assertStringContainsString("@property-read \\JundFauz\\EloquentKompact\\Model\\Collection<int, $article> \$articles", $file);
+        $this->assertStringContainsString("@property-read \\JundFauz\\EloquentKompact\\Model\\Collection<int, $article> \$editorArticles", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\HasMany<$article, $writer>|$builder articles()", $file);
 
         // belongsTo, also with a prefix
@@ -279,11 +279,11 @@ class IdeHelperCommandRunTest extends TestCase
         $label = '\\'.Label::class;
         $builder = '\\'.Builder::class;
 
-        $this->assertStringContainsString("@property-read \\Illuminate\\Database\\Eloquent\\Collection<int, $label> \$labels", $file);
+        $this->assertStringContainsString("@property-read \\JundFauz\\EloquentKompact\\Model\\Collection<int, $label> \$labels", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<$label, $article>|$builder labels()", $file);
-        $this->assertStringContainsString("@property-read \\Illuminate\\Database\\Eloquent\\Collection<int, $label> \$featuredLabels", $file);
+        $this->assertStringContainsString("@property-read \\JundFauz\\EloquentKompact\\Model\\Collection<int, $label> \$featuredLabels", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<$label, $article>|$builder featuredLabels()", $file);
-        $this->assertStringContainsString("@property-read \\Illuminate\\Database\\Eloquent\\Collection<int, $article> \$articles", $file);
+        $this->assertStringContainsString("@property-read \\JundFauz\\EloquentKompact\\Model\\Collection<int, $article> \$articles", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<$article, $label>|$builder articles()", $file);
     }
 
@@ -314,11 +314,11 @@ class IdeHelperCommandRunTest extends TestCase
         $pivot = '\\'.ArticleLabelConnector::class;
         $builder = '\\'.Builder::class;
 
-        $this->assertStringContainsString("@property-read \\Illuminate\\Database\\Eloquent\\Collection<int, $label> \$labels", $file);
+        $this->assertStringContainsString("@property-read \\JundFauz\\EloquentKompact\\Model\\Collection<int, $label> \$labels", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<$label, $article, $pivot>|$builder labels()", $file);
-        $this->assertStringContainsString("@property-read \\Illuminate\\Database\\Eloquent\\Collection<int, $label> \$featuredLabels", $file);
+        $this->assertStringContainsString("@property-read \\JundFauz\\EloquentKompact\\Model\\Collection<int, $label> \$featuredLabels", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<$label, $article, $pivot>|$builder featuredLabels()", $file);
-        $this->assertStringContainsString("@property-read \\Illuminate\\Database\\Eloquent\\Collection<int, $article> \$articles", $file);
+        $this->assertStringContainsString("@property-read \\JundFauz\\EloquentKompact\\Model\\Collection<int, $article> \$articles", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<$article, $label, $pivot>|$builder articles()", $file);
     }
 
@@ -367,7 +367,7 @@ class IdeHelperCommandRunTest extends TestCase
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\HasMany<$connector, $ledger>|$builder castingConnectors()", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\HasMany<$connector, $ledger>|$builder subCastingConnectors()", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\HasMany<$connector, $ledger>|$builder targetSubCastingConnectors()", $file);
-        $this->assertStringContainsString("@property-read \\Illuminate\\Database\\Eloquent\\Collection<int, $ledger> \$subs", $file);
+        $this->assertStringContainsString("@property-read \\JundFauz\\EloquentKompact\\Model\\Collection<int, $ledger> \$subs", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<$ledger, $ledger, $connector>|$builder subs()", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<$ledger, $ledger, $connector>|$builder targetSubs()", $file);
         $this->assertStringContainsString("@method \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<$ledger, $ledger, $connector>|$builder castings()", $file);

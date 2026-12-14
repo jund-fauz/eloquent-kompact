@@ -5,6 +5,12 @@ namespace JundFauz\EloquentKompact\Model;
 use Illuminate\Database\Eloquent\Model;
 use JundFauz\EloquentKompact\Builder\Trait\Kollection;
 
+/**
+ * @template TKey of array-key
+ * @template TModel of Model
+ *
+ * @extends \Illuminate\Database\Eloquent\Collection<TKey, TModel>
+ */
 class Collection extends \Illuminate\Database\Eloquent\Collection
 {
     use Kollection;
