@@ -1406,6 +1406,7 @@ Di `JundFauz\EloquentKompact`: `NEW_LINE` (`"\n"`), `DISTANCE_LINE` (`"\n\n"`), 
   $data->filterFilled()->keys()->all();                      // ['name', 'tags']
   $data->deleteNull()->keys()->all();                        // ['name', 'tags']
   collect([['qty' => 2], ['qty' => 3]])->sumAndCompact('qty'); // ['qty' => 5]
+  collect([['price' => '1.555'], ['price' => '1.555']])->sumUsing(Money::class, 'price'); // '3.11'
   collect([['qty' => 2], ['qty' => 3]])->whereSameWith(['qty' => 2], 'qty'); // Hanya baris pertama yang cocok
   $data->getOr('nickname', 'name')->upper()->toString();     // 'ANA'
   $data->getOr('tags');                                      // Collection ['a', 'b']
@@ -1416,6 +1417,8 @@ Di `JundFauz\EloquentKompact`: `NEW_LINE` (`"\n"`), `DISTANCE_LINE` (`"\n\n"`), 
   ```
 
   `normalFilter($callback)` adalah `array_filter()` dengan nilai saja, jadi fungsi PHP seperti `'is_string'` bisa dipakai sebagai callback; `filter()` milik Laravel juga memberikan key, yang ditolak fungsi PHP dengan `ArgumentCountError`.
+
+  `sumUsing($math, $column)` meneruskan nilai kolom ke class [Math](#math) yang dipilih. Contoh di atas memakai `Money` dengan dua angka desimal. Pemotongan desimal hanya dilakukan pada hasil akhir. Collection kosong menghasilkan `'0'`.
 
   `deleteNull()` hanya menghapus `null`, key dipertahankan, sedangkan `filterFilled()` juga menghapus string kosong dan array atau collection kosong. Keduanya mengembalikan collection baru dan tidak mengubah yang asli.
 

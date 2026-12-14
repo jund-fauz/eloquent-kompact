@@ -1406,6 +1406,7 @@ In `JundFauz\EloquentKompact`: `NEW_LINE` (`"\n"`), `DISTANCE_LINE` (`"\n\n"`), 
   $data->filterFilled()->keys()->all();                      // ['name', 'tags']
   $data->deleteNull()->keys()->all();                        // ['name', 'tags']
   collect([['qty' => 2], ['qty' => 3]])->sumAndCompact('qty'); // ['qty' => 5]
+  collect([['price' => '1.555'], ['price' => '1.555']])->sumUsing(Money::class, 'price'); // '3.11'
   collect([['qty' => 2], ['qty' => 3]])->whereSameWith(['qty' => 2], 'qty'); // Keeps the first row
   $data->getOr('nickname', 'name')->upper()->toString();     // 'ANA'
   $data->getOr('tags');                                      // Collection ['a', 'b']
@@ -1416,6 +1417,8 @@ In `JundFauz\EloquentKompact`: `NEW_LINE` (`"\n"`), `DISTANCE_LINE` (`"\n\n"`), 
   ```
 
   `normalFilter($callback)` is `array_filter()` with the value only, so a PHP function such as `'is_string'` can be the callback; Laravel's `filter()` also passes the key, which a PHP function rejects with an `ArgumentCountError`.
+
+  `sumUsing($math, $column)` passes the column values to the selected [Math](#math) class. The example uses `Money` with two decimal places. Only the final total is truncated. An empty collection returns `'0'`.
 
   `deleteNull()` only removes `null`, keeping the keys, while `filterFilled()` also removes blank strings and empty arrays or collections. Both return a new collection and leave the original as it is.
 
