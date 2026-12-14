@@ -1274,6 +1274,7 @@ In `JundFauz\EloquentKompact` (plus `is()` in `JundFauz\EloquentKompact\Compare`
 | `null_if_not($condition, $value)` | `null` if `$condition` is falsy, or `$value`: `null_if_not($order->isFinished(), $order->total)` |
 | `if_not_null($value, $then)` | `$then` if `$value` is not `null`, or `null`: `if_not_null($paidAt, 'Paid')`. `$then` is evaluated before the call, also when `$value` is `null`. `@experimental` |
 | `is_app_local_or_test()` | Whether the app runs in the `local` or `testing` environment |
+| `query($expression = '')` | Shorthand for `RawQuery::create($expression)`. Accepts a SQL string or an existing [`RawQuery`](#rawquery). Omit the argument to start with an empty expression. |
 
 ### Strings, paths and files
 

@@ -1274,6 +1274,7 @@ Di `JundFauz\EloquentKompact` (beserta `is()` di `JundFauz\EloquentKompact\Compa
 | `null_if_not($condition, $value)` | `null` kalau `$condition` bernilai falsy, atau `$value`: `null_if_not($order->isFinished(), $order->total)` |
 | `if_not_null($value, $then)` | `$then` kalau `$value` tidak `null`, atau `null`: `if_not_null($paidAt, 'Lunas')`. `$then` dievaluasi sebelum fungsi dipanggil, juga saat `$value` bernilai `null`. `@experimental` |
 | `is_app_local_or_test()` | Apakah app berjalan di environment `local` atau `testing` |
+| `query($expression = '')` | Bentuk singkat `RawQuery::create($expression)`. Menerima string SQL atau objek [`RawQuery`](#rawquery). Tanpa argumen, ekspresi awalnya kosong. |
 
 ### String, path dan file
 
