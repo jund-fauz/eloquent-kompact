@@ -649,6 +649,8 @@ BlogPost::plural();            // blogPosts
 BlogPost::singular('latest');  // latestBlogPost
 BlogPost::plural('latest');    // latestBlogPosts
 BlogPost::pluralTo(User::class, 'roles'); // blogPosts.users.roles
+BlogPost::pluralRelationTo(User::class); // blogPosts.user
+BlogPost::singularFrom(User::class);     // users.blogPost
 
 // Kolom foreign key model
 BlogPost::foreign();           // blog_post_id
@@ -679,7 +681,7 @@ User::withColumnsTo(['id', 'title'], BlogPost::class); // user.blogPost:id,title
 Post::getModel($table);        // App\Models\Post
 ```
 
-`singular()`, `plural()`, `foreign()`, `relationTo()` dan `columnTo()` memakai nama class tempat method dipanggil, jadi subclass memberikan namanya sendiri, dan morph alias tidak dipakai. `pluralTo()` memulai path dengan model tempat method dipanggil, lalu membuat setiap class model yang diberikan menjadi jamak; string lainnya tetap apa adanya. Untuk kompatibilitas, class pemanggil yang diberikan sebagai argumen pertama tidak akan digandakan. Method-method ini tidak membaca database, jadi aman dipakai di migration. `foreign()` selalu diakhiri `_id`, bahkan untuk model dengan primary key lain, berbeda dengan `getForeignKey()` milik Eloquent. Dalam path, class menjadi nama tunggal dan string lain dipakai apa adanya, jadi tulis relasi jamak sebagai string (`'roles'`). Relasi dengan prefix ditulis sebagai `[prefix => class model]`, lihat [`Convert`](#helper-migration).
+`singular()`, `plural()`, `foreign()`, `relationTo()` dan `columnTo()` memakai nama class tempat method dipanggil, jadi subclass memberikan namanya sendiri, dan morph alias tidak dipakai. `pluralTo()` memulai path dengan model tempat method dipanggil, lalu membuat setiap class model yang diberikan menjadi jamak; string lainnya tetap apa adanya. Untuk kompatibilitas, class pemanggil yang diberikan sebagai argumen pertama tidak akan digandakan. `pluralRelationTo()` hanya membuat model pemanggil menjadi jamak dan mempertahankan class model yang diberikan sebagai tunggal; `singularFrom()` membuat class model yang diberikan menjadi jamak dan mengakhiri path dengan nama tunggal model pemanggil. Method-method ini tidak membaca database, jadi aman dipakai di migration. `foreign()` selalu diakhiri `_id`, bahkan untuk model dengan primary key lain, berbeda dengan `getForeignKey()` milik Eloquent. Dalam path, class menjadi nama tunggal dan string lain dipakai apa adanya, jadi tulis relasi jamak sebagai string (`'roles'`). Relasi dengan prefix ditulis sebagai `[prefix => class model]`, lihat [`Convert`](#helper-migration).
 
 `foreignFrom()`, `qualify()`, dan `qualifyTo()` mengembalikan [`RawQuery`](#rawquery) yang sudah di-quote oleh grammar koneksi model, beserta table prefix-nya, jadi tetap benar di join dan sepanjang chain. `qualify()` memakai `$table` model ini; `qualifyTo()` memulai dari tabel model ini lalu menambahkan tabel setiap model yang diberikan sebelum kolom. Method-method ini membuat model, tanpa membaca database. Kolom kosong menghasilkan SQL yang tidak valid. `pluck()` mencari property dengan tanda kutip di namanya dan gagal, jadi tulis kolomnya sebagai string di sana: `pluck('blog_posts.title')`.
 
