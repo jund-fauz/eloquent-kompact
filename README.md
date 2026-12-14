@@ -660,6 +660,7 @@ BlogPost::foreign('from');     // from_blog_post_id
 User::foreignFrom(BlogPost::class);           // "blog_posts"."user_id"
 User::foreignFrom(BlogPost::class, 'author'); // "blog_posts"."author_user_id"
 BlogPost::qualify('title');                   // "blog_posts"."title"
+BlogPost::qualifyMany('id', ['title', 'qty']); // One RawQuery per column, in order
 BlogPost::qualify('qty')->zeroIfNull()->sum()->as('total'); // SUM(COALESCE("blog_posts"."qty", 0)) AS total
 Stock::qualifyTo('carat', Carat::class);      // "stocks"."carats"."carat"
 
@@ -1403,6 +1404,7 @@ In `JundFauz\EloquentKompact`: `NEW_LINE` (`"\n"`), `DISTANCE_LINE` (`"\n\n"`), 
   $data->filterFilled()->keys()->all();                      // ['name', 'tags']
   $data->deleteNull()->keys()->all();                        // ['name', 'tags']
   collect([['qty' => 2], ['qty' => 3]])->sumAndCompact('qty'); // ['qty' => 5]
+  collect([['qty' => 2], ['qty' => 3]])->whereSameWith(['qty' => 2], 'qty'); // Keeps the first row
   $data->getOr('nickname', 'name')->upper()->toString();     // 'ANA'
   $data->getOr('tags');                                      // Collection ['a', 'b']
   $data->get('name');                                        // Str 'Ana'
@@ -1421,6 +1423,7 @@ In `JundFauz\EloquentKompact`: `NEW_LINE` (`"\n"`), `DISTANCE_LINE` (`"\n\n"`), 
 
   ```php
   Post::all()->sumAndCompact('views');        // ['views' => 120]
+  $posts->whereSameWith($post, 'tenant_id', ['author_id']); // Match both columns in memory
   Post::all()->firstAndCompact('id', 'name'); // ['id' => 1, 'name' => 'First'] of the first model, or null values if there is none
   Post::all()->find(1);                       // Eloquent's methods are still there
   Post::all()->get(99, 'none');               // Str 'none'
