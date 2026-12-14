@@ -4,6 +4,7 @@ namespace JundFauz\EloquentKompact\Tests\Unit;
 
 use JundFauz\EloquentKompact\Builder\Collection;
 use JundFauz\EloquentKompact\Builder\Str;
+use JundFauz\EloquentKompact\Tests\Fixtures\AutoRelation\Article;
 use JundFauz\EloquentKompact\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -11,6 +12,33 @@ use function JundFauz\EloquentKompact\collect;
 
 class CollectionTest extends TestCase
 {
+    #[Test]
+    public function it_matches_all_selected_columns_of_an_array(): void
+    {
+        $rows = new Collection([
+            ['tenant_id' => 1, 'branch_id' => 3],
+            ['tenant_id' => 1, 'branch_id' => 2],
+            ['tenant_id' => 4, 'branch_id' => 2],
+        ]);
+
+        $matches = $rows->whereSameWith(['tenant_id' => 1, 'branch_id' => 2], 'tenant_id', ['branch_id']);
+
+        $this->assertSame([1], $matches->keys()->all());
+        $this->assertCount(3, $rows);
+        $this->assertSame($rows->all(), $rows->whereSameWith([])->all());
+    }
+
+    #[Test]
+    public function it_matches_a_model_attribute_in_an_eloquent_collection(): void
+    {
+        $reference = (new Article)->forceFill(['writer_id' => 7]);
+        $matching = (new Article)->forceFill(['writer_id' => 7]);
+        $other = (new Article)->forceFill(['writer_id' => 8]);
+        $articles = $reference->newCollection([$matching, $other]);
+
+        $this->assertSame([$matching], $articles->whereSameWith($reference, 'writer_id')->all());
+    }
+
     #[Test]
     public function it_filters_out_blank_values(): void
     {

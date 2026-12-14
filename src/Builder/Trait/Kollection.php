@@ -2,8 +2,11 @@
 
 namespace JundFauz\EloquentKompact\Builder\Trait;
 
+use Illuminate\Database\Eloquent\Model;
 use JundFauz\EloquentKompact\Builder\Str;
 use function JundFauz\EloquentKompact\Array\filter_filled;
+use function JundFauz\EloquentKompact\Array\flat;
+use function JundFauz\EloquentKompact\Array\get;
 use function JundFauz\EloquentKompact\Array\get_or;
 use function JundFauz\EloquentKompact\is_not_null;
 
@@ -144,6 +147,23 @@ trait Kollection
     public function implodeAsStr(callable|string|null $value = '', $glue = null): Str
     {
         return Str::of($this->implode($value, $glue));
+    }
+
+    /**
+     * Keep items matching the reference model or array on every specified column.
+     *
+     * @param Model|array $other
+     * @param string|array ...$columns
+     * @return static
+     */
+    public function whereSameWith(Model|array $other, string|array ...$columns): static
+    {
+        flat($columns);
+        $result = $this;
+        foreach ($columns as $column) {
+            $result = $result->where($column, $other instanceof Model ? $other->{$column} : get($other[$column]));
+        }
+        return $result;
     }
 
     /**
