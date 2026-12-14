@@ -12,6 +12,7 @@ use JundFauz\EloquentKompact\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
+use function JundFauz\EloquentKompact\query;
 
 class RawQueryTest extends TestCase
 {
@@ -19,6 +20,9 @@ class RawQueryTest extends TestCase
     {
         yield 'create empty' => [RawQuery::create(), ''];
         yield 'create from builder' => [RawQuery::create(RawQuery::create('price')->sum()), 'SUM(price)'];
+        yield 'query helper empty' => [query(), ''];
+        yield 'query helper string' => [query('price')->sum(), 'SUM(price)'];
+        yield 'query helper from builder' => [query(RawQuery::create('price')->zeroIfNull())->sum(), 'SUM(COALESCE(price, 0))'];
 
         yield 'zeroIfNull' => [RawQuery::create('price')->zeroIfNull(), 'COALESCE(price, 0)'];
         yield 'replaceIfNull' => [RawQuery::create('email')->replaceIfNull("''"), "COALESCE(email, '')"];

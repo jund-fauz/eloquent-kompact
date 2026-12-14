@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Stringable;
 use JundFauz\EloquentKompact\Builder\Collection;
 use JundFauz\EloquentKompact\Internal\Helper\Caster;
+use JundFauz\EloquentKompact\Query\RawQuery;
 use function JundFauz\EloquentKompact\Array\merge_mixed;
 
 /**
@@ -91,4 +92,15 @@ function collects(array|SupportCollection $array, mixed ...$methods): mixed
 function is_app_local_or_test(): bool
 {
     return App::isLocal() || App::runningUnitTests();
+}
+
+/**
+ * Start a raw SQL expression with the same input as RawQuery::create().
+ *
+ * @param string|RawQuery $expression
+ * @return RawQuery
+ */
+function query(string|RawQuery $expression = ''): RawQuery
+{
+    return RawQuery::create($expression);
 }
