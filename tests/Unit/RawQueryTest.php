@@ -84,6 +84,8 @@ class RawQueryTest extends TestCase
         yield 'as' => [RawQuery::create('price')->as('total'), 'price AS total'];
         yield 'compare default' => [RawQuery::create('total')->compare(), 'total = ?'];
         yield 'compare operator' => [RawQuery::create('stock')->compare('0', Operator::MoreThanOrSame), 'stock >= 0'];
+        yield 'compare IN values' => [RawQuery::create('id')->compare('1, 2', Operator::In), 'id IN (1, 2)'];
+        yield 'compare IN subquery' => [RawQuery::create('id')->compare(RawQuery::select('user_id', 'posts'), Operator::In), 'id IN (SELECT user_id FROM posts)'];
 
         yield 'cast builder' => [RawQuery::create('id')->cast(RawQuery::create(RawQuery::CHAR)), 'CAST(id AS CHAR)'];
         yield 'as builder' => [RawQuery::create('price')->as(RawQuery::create('total')), 'price AS total'];
@@ -99,6 +101,8 @@ class RawQueryTest extends TestCase
         yield 'then accepts a query expression' => [RawQuery::create('id')->then(RawQuery::create('name')->as('user_name')), 'id, name AS user_name'];
         yield 'where' => [RawQuery::select('id', 'users')->where('active_is'), 'SELECT id FROM users WHERE active_is = ?'];
         yield 'where operator' => [RawQuery::select('id', 'users')->where('age', Operator::MoreThan, '17'), 'SELECT id FROM users WHERE age > 17'];
+        yield 'where IN values' => [RawQuery::select('id', 'users')->where('id', Operator::In, '1, 2'), 'SELECT id FROM users WHERE id IN (1, 2)'];
+        yield 'where IN subquery' => [RawQuery::select('id', 'users')->where('id', Operator::In, RawQuery::select('user_id', 'posts')), 'SELECT id FROM users WHERE id IN (SELECT user_id FROM posts)'];
         yield 'in' => [RawQuery::create('id')->in('1, 2'), 'id IN (1, 2)'];
         yield 'in subquery' => [RawQuery::create('id')->in(RawQuery::select('user_id', 'posts')), 'id IN (SELECT user_id FROM posts)'];
         yield 'recursive' => [

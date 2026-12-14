@@ -10,4 +10,5 @@ enum Operator: string
     case LessThan = '<';
     case MoreThanOrSame = '>=';
     case LessThanOrSame = '<=';
+    case In = 'IN';
 }

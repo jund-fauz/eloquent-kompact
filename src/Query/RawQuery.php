@@ -507,6 +507,9 @@ class RawQuery extends Builder implements Expression
      */
     public function compare(string|self $secondColumnName = '?', Operator $operator = Operator::SameWith): static
     {
+        if ($operator === Operator::In) {
+            $secondColumnName = $this->wrapDynamically($secondColumnName, true);
+        }
         return $this->set("$this $operator->value $secondColumnName");
     }
 
@@ -520,6 +523,9 @@ class RawQuery extends Builder implements Expression
      */
     public function where(string|self $firstColumnName, Operator $operator = Operator::SameWith, string|self $secondColumnName = '?'): static
     {
+        if ($operator === Operator::In) {
+            $secondColumnName = $this->wrapDynamically($secondColumnName, true);
+        }
         return $this->set("$this WHERE $firstColumnName $operator->value $secondColumnName");
     }
 
