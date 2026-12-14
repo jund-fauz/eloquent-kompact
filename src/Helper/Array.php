@@ -464,3 +464,18 @@ function arrs(array $array, mixed ...$methods): mixed
     }
     return $result;
 }
+
+/**
+ * Unsets multiple keys from an array, including keys grouped in nested arrays.
+ *
+ * @param array $data
+ * @param string|array ...$keys
+ * @return void
+ */
+function unset_many(array &$data, string|array ...$keys): void
+{
+    flat($keys);
+    foreach ($keys as $key) {
+        unset($data[$key]);
+    }
+}

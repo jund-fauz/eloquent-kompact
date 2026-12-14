@@ -1083,6 +1083,26 @@ class FunctionsTest extends TestCase
     }
 
     #[Test]
+    public function it_unsets_multiple_keys_from_an_array(): void
+    {
+        $array = ['a' => 1, 'b' => 2, 'c' => 3, 'd' => 4];
+
+        Arr\unset_many($array, 'a', ['b', ['d']]);
+
+        $this->assertSame(['c' => 3], $array);
+    }
+
+    #[Test]
+    public function it_does_nothing_when_no_keys_are_given_to_unset_many(): void
+    {
+        $array = ['a' => 1];
+
+        Arr\unset_many($array);
+
+        $this->assertSame(['a' => 1], $array);
+    }
+
+    #[Test]
     public function it_keeps_the_given_column_order(): void
     {
         $model = self::model(['name' => 'a', 'email' => 'a@b.c']);
