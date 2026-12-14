@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.26.1] - 2026-12-14
+
+### Fixed
+
+- `make:ide-helper` now uses the related model's collection class for plural relation properties. Generic annotations on `Model\Collection` preserve the related model type for IDE autocomplete.
+
+### Documentation
+
+- Documented collection autocomplete in both READMEs.
+
+### Tests
+
+- Covered generated property types for Kompact, standard Eloquent and custom collections across `hasMany`, `belongsToMany` and `morphMany` relations.
+
 ## [3.26.0] - 2026-12-14
 
 ### Added
@@ -3235,7 +3249,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.1...HEAD
+[3.26.1]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.0...v3.26.1
 [3.26.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.25.0...v3.26.0
 [3.25.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.24.0...v3.25.0
 [3.24.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.23.0...v3.24.0
