@@ -199,6 +199,24 @@ class StaticHTest extends TestCase
     }
 
     #[Test]
+    public function it_builds_relation_paths_with_only_the_calling_model_pluralized(): void
+    {
+        $this->assertSame('staticHPosts.staticHCategory', StaticHPost::pluralRelationTo(StaticHCategory::class));
+        $this->assertSame('staticHPosts.roles', StaticHPost::pluralRelationTo('roles'));
+        $this->assertSame('staticHPosts.latestStaticHCategory', StaticHPost::pluralRelationTo(['latest' => StaticHCategory::class]));
+        $this->assertSame('staticHPosts', StaticHPost::pluralRelationTo());
+    }
+
+    #[Test]
+    public function it_builds_a_plural_relation_path_to_the_calling_model_singular_name(): void
+    {
+        $this->assertSame('staticHCategories.staticHPost', StaticHPost::singularFrom(StaticHCategory::class));
+        $this->assertSame('roles.staticHPost', StaticHPost::singularFrom('roles'));
+        $this->assertSame('latestStaticHCategories.staticHPost', StaticHPost::singularFrom(['latest' => StaticHCategory::class]));
+        $this->assertSame('staticHPost', StaticHPost::singularFrom());
+    }
+
+    #[Test]
     public function it_returns_the_relation_names_of_a_subclass(): void
     {
         $this->assertSame('staticHAdminPost', StaticHAdminPost::singular());

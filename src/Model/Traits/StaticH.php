@@ -59,6 +59,18 @@ trait StaticH
     }
 
     /**
+     * Plural relation path from the given models to this model's singular name.
+     *
+     * @param string|array ...$modelClasses
+     * @return string
+     * @final
+     */
+    public static function singularFrom(string|array ...$modelClasses): string
+    {
+        return Arrange::relations(static::singular(), ...$modelClasses);
+    }
+
+    /**
      * Plural camelCase relation name for the model, optionally prefixed.
      *
      * @param string|null $prefix
@@ -84,6 +96,18 @@ trait StaticH
         }
 
         return Arrange::relations('', static::class, ...$modelClasses);
+    }
+
+    /**
+     * Relation path from this model's plural name to the given singular model names.
+     *
+     * @param string|array ...$modelClasses
+     * @return string
+     * @final
+     */
+    public static function pluralRelationTo(string|array ...$modelClasses): string
+    {
+        return Arrange::relation('', static::plural(), ...$modelClasses);
     }
 
     /**
