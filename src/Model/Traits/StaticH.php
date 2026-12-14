@@ -9,6 +9,8 @@ use JundFauz\EloquentKompact\Builder\Str;
 use JundFauz\EloquentKompact\Column\Convert;
 use JundFauz\EloquentKompact\Query\RawQuery;
 use JundFauz\EloquentKompact\Relation\Arrange;
+use function JundFauz\EloquentKompact\Array\flat;
+use function JundFauz\EloquentKompact\Array\map;
 use function JundFauz\EloquentKompact\concat_by;
 
 trait StaticH
@@ -175,6 +177,18 @@ trait StaticH
         return $plain
             ? RawQuery::create($model->qualifyColumn($column))
             : self::wrapColumn($model, $column);
+    }
+
+    /**
+     * Qualify each column in input order using the model's connection grammar.
+     *
+     * @param string|array ...$columns
+     * @return list<RawQuery>
+     */
+    public static function qualifyMany(string|array ...$columns): array
+    {
+        flat($columns);
+        return map($columns, fn ($column) => static::qualify($column));
     }
 
     /**

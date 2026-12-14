@@ -48,6 +48,18 @@ class StaticHTest extends TestCase
     }
 
     #[Test]
+    public function it_qualifies_mixed_and_nested_column_lists_in_order(): void
+    {
+        $columns = StaticHPost::qualifyMany('id', ['name as n', ['other.qty']]);
+
+        $this->assertSame(
+            ['"static_h_posts"."id"', '"static_h_posts"."name" as "n"', '"other"."qty"'],
+            array_map(fn (RawQuery $column) => $column->build(), $columns),
+        );
+        $this->assertSame([], StaticHPost::qualifyMany());
+    }
+
+    #[Test]
     public function it_qualifies_a_column_through_model_tables(): void
     {
         $this->assertSame(
