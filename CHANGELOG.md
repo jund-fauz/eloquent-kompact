@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.30.0] - 2026-12-14
+
+### Added
+
+- Added `sumUsing($math, $column)` to Kompact collections to sum a column using the decimal precision of the selected `Math` class.
+
+### Documentation
+
+- Documented `sumUsing()` with a two-decimal example in both READMEs.
+
+### Tests
+
+- Covered final total precision, empty collections and Eloquent model attributes.
+
 ## [3.29.0] - 2026-12-14
 
 ### Added
@@ -3292,7 +3306,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.29.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.30.0...HEAD
+[3.30.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.29.0...v3.30.0
 [3.29.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.28.0...v3.29.0
 [3.28.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.27.0...v3.28.0
 [3.27.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.1...v3.27.0
