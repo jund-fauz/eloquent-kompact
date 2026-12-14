@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-14
+
+### Added
+
+- Added `Array\unset_many()` to remove multiple keys from an array, including keys grouped in nested arrays.
+
+### Documentation
+
+- Documented `Array\unset_many()` in `README.md` and `README.id.md`.
+
+### Tests
+
+- Added `FunctionsTest` coverage for `unset_many()` with nested keys and no keys.
+
 ## [3.23.0] - 2026-12-12
 
 ### Added
@@ -3193,7 +3207,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.23.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.24.0...HEAD
+[3.24.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.23.0...v3.24.0
 [3.23.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.22.0...v3.23.0
 [3.22.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.21.0...v3.22.0
 [3.21.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.20.0...v3.21.0
