@@ -4,6 +4,7 @@ namespace JundFauz\EloquentKompact\Tests\Unit;
 
 use JundFauz\EloquentKompact\Builder\Collection;
 use JundFauz\EloquentKompact\Builder\Str;
+use JundFauz\EloquentKompact\Math\Math;
 use JundFauz\EloquentKompact\Tests\Fixtures\AutoRelation\Article;
 use JundFauz\EloquentKompact\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
@@ -12,6 +13,24 @@ use function JundFauz\EloquentKompact\collect;
 
 class CollectionTest extends TestCase
 {
+    #[Test]
+    public function it_sums_a_column_at_the_selected_precision_after_adding_all_rows(): void
+    {
+        $rows = collect([['price' => '1.555'], ['price' => '1.555']]);
+
+        $this->assertSame('3.11', $rows->sumUsing(CollectionMoney::class, 'price'));
+        $this->assertSame('0', collect()->sumUsing(Math::class, 'price'));
+    }
+
+    #[Test]
+    public function it_sums_an_attribute_on_an_eloquent_collection(): void
+    {
+        $article = (new Article)->forceFill(['price' => '2.75']);
+        $articles = $article->newCollection([$article, (new Article)->forceFill(['price' => '-1.25'])]);
+
+        $this->assertSame('1.50', $articles->sumUsing(CollectionMoney::class, 'price'));
+    }
+
     #[Test]
     public function it_matches_all_selected_columns_of_an_array(): void
     {
@@ -250,4 +269,9 @@ class CollectionTest extends TestCase
         $this->assertInstanceOf(Str::class, $actual);
         $this->assertSame($expected, $actual->toString());
     }
+}
+
+class CollectionMoney extends Math
+{
+    protected static ?int $precision = 2;
 }

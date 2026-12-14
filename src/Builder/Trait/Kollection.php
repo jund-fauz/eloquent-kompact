@@ -4,6 +4,7 @@ namespace JundFauz\EloquentKompact\Builder\Trait;
 
 use Illuminate\Database\Eloquent\Model;
 use JundFauz\EloquentKompact\Builder\Str;
+use JundFauz\EloquentKompact\Math\Math;
 use function JundFauz\EloquentKompact\Array\filter_filled;
 use function JundFauz\EloquentKompact\Array\flat;
 use function JundFauz\EloquentKompact\Array\get;
@@ -164,6 +165,18 @@ trait Kollection
             $result = $result->where($column, $other instanceof Model ? $other->{$column} : get($other[$column]));
         }
         return $result;
+    }
+
+    /**
+     * Sum a column using the given Math class and its decimal precision.
+     *
+     * @param class-string<Math> $math
+     * @param string $column
+     * @return string
+     */
+    public function sumUsing(string $math, string $column): string
+    {
+        return $math::sum($this->pluck($column));
     }
 
     /**
