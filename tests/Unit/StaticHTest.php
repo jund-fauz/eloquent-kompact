@@ -220,6 +220,15 @@ class StaticHTest extends TestCase
     }
 
     #[Test]
+    public function it_ends_a_singular_relation_path_with_the_plural_calling_model(): void
+    {
+        $this->assertSame('staticHCategory.staticHPosts', StaticHPost::pluralFrom(StaticHCategory::class));
+        $this->assertSame('roles.staticHCategory.staticHPosts', StaticHPost::pluralFrom('roles', StaticHCategory::class));
+        $this->assertSame('latestStaticHCategory.staticHPosts', StaticHPost::pluralFrom(['latest' => StaticHCategory::class]));
+        $this->assertSame('staticHPosts', StaticHPost::pluralFrom());
+    }
+
+    #[Test]
     public function it_builds_a_plural_relation_path_to_the_calling_model_singular_name(): void
     {
         $this->assertSame('staticHCategories.staticHPost', StaticHPost::singularFrom(StaticHCategory::class));

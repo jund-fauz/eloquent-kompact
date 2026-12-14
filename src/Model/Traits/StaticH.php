@@ -101,6 +101,18 @@ trait StaticH
     }
 
     /**
+     * Build a path through singular model names ending with this model's plural name.
+     *
+     * @param string|array ...$modelClasses
+     * @return string
+     * @final
+     */
+    public static function pluralFrom(string|array ...$modelClasses): string
+    {
+        return Arrange::relation(static::plural(), ...$modelClasses);
+    }
+
+    /**
      * Relation path from this model's plural name to the given singular model names.
      *
      * @param string|array ...$modelClasses
