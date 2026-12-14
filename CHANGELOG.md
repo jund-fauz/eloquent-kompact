@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.27.0] - 2026-12-14
+
+### Added
+
+- Added `whereSameWith()` to Kompact collections to filter items by matching all selected columns against a model or array.
+- Added `StaticH::qualifyMany()` to qualify multiple columns as an ordered list of `RawQuery` expressions.
+
+### Documentation
+
+- Added examples of both methods to the English and Indonesian READMEs.
+
+### Tests
+
+- Covered model and array comparisons, key preservation, nested column lists, aliases and empty column lists.
+
 ## [3.26.1] - 2026-12-14
 
 ### Fixed
@@ -3249,7 +3264,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.1...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.27.0...HEAD
+[3.27.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.1...v3.27.0
 [3.26.1]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.0...v3.26.1
 [3.26.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.25.0...v3.26.0
 [3.25.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.24.0...v3.25.0
