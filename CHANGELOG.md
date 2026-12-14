@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.29.0] - 2026-12-14
+
+### Added
+
+- Added `StaticH::pluralFrom()` to build a relation path through singular model names ending with the calling model's plural name.
+
+### Documentation
+
+- Documented `pluralFrom()` in the English and Indonesian READMEs.
+
+### Tests
+
+- Covered `pluralFrom()` with model classes, literal relation names, prefixes and no arguments.
+
 ## [3.28.0] - 2026-12-14
 
 ### Added
@@ -3278,7 +3292,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.28.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.29.0...HEAD
+[3.29.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.28.0...v3.29.0
 [3.28.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.27.0...v3.28.0
 [3.27.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.1...v3.27.0
 [3.26.1]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.0...v3.26.1
