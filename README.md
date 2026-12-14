@@ -972,8 +972,8 @@ In the table, `x` is the current subject.
 | `as($alias)` | `x AS alias` |
 | `dateAfter($count, $interval = Interval::Day)` | MySQL, PostgreSQL: `x + INTERVAL 'count' DAY`<br>SQLite: `datetime(x, 'count days')` |
 | `diff($other, $interval = Interval::Day)` | MySQL: `TIMESTAMPDIFF(DAY, other, x)`<br>PostgreSQL: `EXTRACT(DAY FROM (x - other))`<br>SQLite: `(strftime('%s', x) - strftime('%s', other)) / 86400` |
-| `compare($other = '?', $operator = Operator::SameWith)` | `x = other` |
-| `where($column, $operator = Operator::SameWith, $other = '?')` | `x WHERE column = other` |
+| `compare($other = '?', $operator = Operator::SameWith)` | `x = other`; pass `Operator::In` to build `x IN (values)` |
+| `where($column, $operator = Operator::SameWith, $other = '?')` | `x WHERE column = other`; pass `Operator::In` to build `x WHERE column IN (values)` |
 | `in($values)` | `x IN (values)`, e.g. a list or a subquery |
 | `limit($count)` | `x LIMIT count` |
 | `asStr()` | A [`Str`](#str) started with the SQL, e.g. to keep building it with `Str` methods |
