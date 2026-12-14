@@ -732,6 +732,8 @@ php artisan make:ide-helper
 
 It writes `_ide_helper_kompact.php` (`@property-read` and `@method` for every dynamic relation of the models directly in `path.model` that use `AutoRelation`, plus stubs and mixins for the [`Schema\Blueprint`](#schemablueprint) helpers and safe bulk [`Builder`](#builder) macros). Dynamic relation mixins are registered in `ide.json` for Laravel Idea. Blueprint and builder mixins are exposed directly by the generated stubs, avoiding duplicate registrations. Each mixin is a `_EK_`-prefixed class inside `EloquentKompact\IdeHelper`, e.g. `EloquentKompact\IdeHelper\App\Models\_EK_User` for `App\Models\User`, so it never shows up as a second `User` class. Other `classMixins` entries in `ide.json` are kept.
 
+For plural relations, `@property-read` uses the collection returned by the related model's `newCollection()`. For example, if `Comment` extends `KompactModel`, `$post->comments` exposes `Model\Collection` methods such as `firstAndCompact()` and `$post->comments->first()` is typed as `Comment|null`.
+
 When the related model uses its own builder, such as [`Model\Builder`](#builder) on a `KompactModel`, the `@method` of the relation also returns that builder, so its methods are suggested after `$post->comments()`.
 
 Set `KOMPACT_IDE_HELPER=true` in `.env` to run it automatically after every `php artisan migrate` in the `local` environment. You will probably want to add `_ide_helper_kompact.php` to `.gitignore`.
