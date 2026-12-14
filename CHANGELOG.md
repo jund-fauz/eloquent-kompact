@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.28.0] - 2026-12-14
+
+### Added
+
+- Added the `query()` helper as shorthand for `RawQuery::create()`.
+
+### Documentation
+
+- Documented `query()` in the English and Indonesian READMEs.
+
+### Tests
+
+- Covered `query()` with no arguments, a SQL string and an existing `RawQuery` expression.
+
 ## [3.27.0] - 2026-12-14
 
 ### Added
@@ -3264,7 +3278,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.27.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.28.0...HEAD
+[3.28.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.27.0...v3.28.0
 [3.27.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.1...v3.27.0
 [3.26.1]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.26.0...v3.26.1
 [3.26.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.25.0...v3.26.0
