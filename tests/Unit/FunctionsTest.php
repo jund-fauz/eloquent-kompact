@@ -734,6 +734,47 @@ class FunctionsTest extends TestCase
     }
 
     #[Test]
+    public function it_evaluates_closure_arguments_only_for_checks_that_are_reached(): void
+    {
+        $skipped = fn () => $this->fail('The check should have been skipped.');
+
+        $this->assertTrue(\JundFauz\EloquentKompact\any(same_with: [fn () => 1, fn () => 1], int: $skipped));
+        $this->assertFalse(\JundFauz\EloquentKompact\all(int: fn () => 'x', same_with: [1, $skipped]));
+        $this->assertTrue(is_any_of(fn () => 'b', in: fn () => ['a', 'b']));
+        $this->assertTrue(is_not('null', fn () => 0));
+    }
+
+    #[Test]
+    public function it_evaluates_a_shared_closure_once_per_reached_check(): void
+    {
+        $calls = 0;
+        $value = function () use (&$calls) {
+            $calls++;
+            return '42';
+        };
+
+        $this->assertTrue(is_all_of($value, 'string', 'numeric'));
+        $this->assertSame(2, $calls);
+    }
+
+    #[Test]
+    public function it_checks_callability_without_invoking_the_closure(): void
+    {
+        $callback = fn ($value) => $value;
+        $this->assertTrue(is_all('callable', $callback));
+        $this->assertTrue(is_any('is_callable', $callback));
+        $this->assertFalse(is_any_of($callback, 'not_callable', 'is_not_callable'));
+    }
+
+    #[Test]
+    public function it_preserves_callability_checks_with_explicit_php_function_names(): void
+    {
+        $callback = fn ($value) => $value;
+        $this->assertTrue(is_all('IS_CALLABLE', $callback));
+        $this->assertTrue(is_all('\is_callable', $callback));
+    }
+
+    #[Test]
     public function it_checks_every_check_with_its_arguments(): void
     {
         $this->assertTrue(\JundFauz\EloquentKompact\all(method_exists: [KompactStr::class, 'of'], same_with: [1, 1]));

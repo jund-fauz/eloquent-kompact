@@ -3,6 +3,7 @@
 namespace JundFauz\EloquentKompact;
 
 use BadMethodCallException;
+use Closure;
 use JundFauz\EloquentKompact\Builder\Collection;
 use JundFauz\EloquentKompact\Builder\Str;
 use ReflectionException;
@@ -52,7 +53,9 @@ function is_function_eligible(string $function): bool
  * Runs the function returning a bool that checks $what with the parameters. The function is found
  * once and then cached. A $what with the word not (in snake case) runs the check without it, negated,
  * e.g. execute_what_function('not_in', $needle, $haystack) for ! in($needle, $haystack),
- * or 'is_not_null' and 'notNull' for ! is_null()
+ * or 'is_not_null' and 'notNull' for ! is_null().
+ * Each check calls its Closure arguments without parameters and uses their results.
+ * The is_callable check receives the original closures.
  *
  * @param string $what
  * @param mixed ...$parameters The arguments of the check
@@ -68,7 +71,7 @@ function execute_what_function(string $what, ...$parameters): bool
         $cache[$what] = [$isNegation, $rawCache[$rawFunction] ??= resolve_what_function($rawFunction)];
     }
     [$isNegation, $function] = $cache[$what];
-    $result = $function(...$parameters);
+    $result = $function(...array_map(fn ($value) => ! str_ends_with(strtolower($function), '_callable') && $value instanceof Closure ? $value() : $value, $parameters));
     return $isNegation
         ? not($result)
         : $result;
@@ -174,7 +177,8 @@ function any(mixed ...$methodAndParameters): bool
 /**
  * Whether the check is false for the value, e.g. is_not('array', $value) for ! is_array($value).
  * The check is a function returning a bool: $what itself, is_$what, or one of this package
- * (its String and Array helpers included). Every value is passed to the check as its argument,
+ * (its String and Array helpers included). Closure arguments supply their results unless the
+ * check resolves to is_callable. The arguments keep their order,
  * e.g. is_not('in', $needle, $haystack) for ! in($needle, $haystack)
  *
  * @param string $what E.g. 'null', 'array', 'numeric', 'dir', 'defined', 'count_one' or 'in'
