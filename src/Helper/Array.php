@@ -30,17 +30,14 @@ function flat(array &$array): void
 }
 
 /**
- * array_map() that also passes the key to the callback, as fn ($value, $key). The keys are not kept
+ * Maps each value and key to a list. A null callback returns [value, key] pairs.
  *
- * @param callable|array|null $callable
- * @param callable|array|null $array
+ * @param array $array
+ * @param callable|null $callable Receives the value and its key
  * @return array
  */
-function map(callable|array|null $callable, callable|array|null $array): array
+function map(array $array, callable|null $callable): array
 {
-    if (is_all_of($callable, 'array', 'not_callable')) {
-        [$callable, $array] = [$array, $callable];
-    }
     return array_map($callable, $array, array_keys($array));
 }
 
@@ -433,12 +430,12 @@ function merge_mixed(array $data): array
     return is_count_zero($data)
         ? $data
         : merge(...map(
+            $data,
             fn (string|array $data, string|int $key) => match (true) {
                 is_array($data) => $data,
                 is_string($key) => [$key => $data],
                 default => [$data]
-            },
-            $data
+            }
         ));
 }
 

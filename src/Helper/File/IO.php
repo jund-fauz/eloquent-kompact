@@ -68,7 +68,7 @@ function create_php_content(string $namespace, array|string $use, string $classC
 {
     return Str::of('<?php')
         ->addAtNewLine(syntax("namespace $namespace"), 2)
-        ->addAtNewLine(write_line(map(fn ($use, $key) => syntax(word_concat('use', is_string($key) ? "$key as $use" : $use)), wrap($use))), 2)
+        ->addAtNewLine(write_line(map(wrap($use), fn ($use, $key) => syntax(word_concat('use', is_string($key) ? "$key as $use" : $use)))), 2)
         ->addAtNewLine($classContent, 2)
         ->value();
 }
@@ -142,7 +142,7 @@ function build_class_docblock(array $methods, string $returnType = 'mixed', bool
     return write_line(
         DOCBLOCK_OPENER,
         $docblockArguments,
-        map(fn (string $method, $key) => comment_doc(Str::of(is_string($key) ? $key : $method)->add($functionParameters)->addWordAtStart($methodDocArguments, is_string($key) ? $method : $returnType)->value()), $methods),
+        map($methods, fn (string $method, $key) => comment_doc(Str::of(is_string($key) ? $key : $method)->add($functionParameters)->addWordAtStart($methodDocArguments, is_string($key) ? $method : $returnType)->value())),
         DOCBLOCK_CLOSER
     );
 }

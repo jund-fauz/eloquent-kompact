@@ -266,17 +266,18 @@ class FunctionsTest extends TestCase
             }
         };
 
-        $this->assertSame(['a=1', 'b=2'], Arr\map(fn ($value, $key) => "$key=$value", ['a' => 1, 'b' => 2]));
-        $this->assertSame([2, 4], Arr\map(fn ($value) => $value * 2, [1, 2]));
-        $this->assertSame([], Arr\map(fn ($value) => $value, []));
-        $this->assertSame([[1, 'a'], [2, 'b']], Arr\map(null, ['a' => 1, 'b' => 2]));
-
         $this->assertSame(['a=1', 'b=2'], Arr\map(['a' => 1, 'b' => 2], fn ($value, $key) => "$key=$value"));
         $this->assertSame([2, 4], Arr\map([1, 2], fn ($value) => $value * 2));
         $this->assertSame([], Arr\map([], fn ($value) => $value));
         $this->assertSame([[1, 'a'], [2, 'b']], Arr\map(['a' => 1, 'b' => 2], null));
         $this->assertSame(['a=1', 'b=2'], Arr\map(['a' => 1, 'b' => 2], [$mapper, 'format']));
-        $this->assertSame(['a=1', 'b=2'], Arr\map([$mapper, 'format'], ['a' => 1, 'b' => 2]));
+    }
+
+    #[Test]
+    public function it_rejects_a_closure_as_the_first_argument_to_map(): void
+    {
+        $this->expectException(\TypeError::class);
+        Arr\map(fn ($value) => $value, [1]);
     }
 
     #[Test]
