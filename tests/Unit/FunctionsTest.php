@@ -497,6 +497,64 @@ class FunctionsTest extends TestCase
     }
 
     #[Test]
+    public function it_treats_a_missing_array_key_as_blank_without_a_warning(): void
+    {
+        $data = [];
+        $this->assertTrue(Arr\blank($data['missing']));
+    }
+
+    #[Test]
+    public function it_returns_false_for_filled_on_a_missing_array_key_without_a_warning(): void
+    {
+        $data = [];
+        $this->assertFalse(Arr\filled($data['missing']));
+    }
+
+    public static function arrayKeyValueProvider(): iterable
+    {
+        yield 'null' => [null, true];
+        yield 'whitespace' => ['  ', true];
+        yield 'empty array' => [[], true];
+        yield 'nonempty array' => [[null], false];
+        yield 'name' => ['Ana', false];
+        yield 'zero' => [0, false];
+        yield 'false' => [false, false];
+    }
+
+    #[Test]
+    #[DataProvider('arrayKeyValueProvider')]
+    public function it_checks_the_value_at_an_array_key(mixed $value, bool $blank): void
+    {
+        $data = ['key' => $value];
+        $this->assertSame($blank, Arr\blank($data['key']));
+        $this->assertSame(!$blank, Arr\filled($data['key']));
+    }
+
+    #[Test]
+    public function it_renames_multiple_keys_in_order(): void
+    {
+        $data = ['a' => 1, 'b' => null, 'keep' => 2];
+        Arr\key_change($data, ['a' => 'c', 'b' => 'd']);
+        $this->assertSame(['keep' => 2, 'c' => 1, 'd' => null], $data);
+    }
+
+    #[Test]
+    public function it_continues_renaming_keys_after_an_unchanged_key(): void
+    {
+        $data = ['a' => 1, 'b' => 2];
+        Arr\key_change($data, ['a' => 'a', 'b' => 'c']);
+        $this->assertSame(['a' => 1, 'c' => 2], $data);
+    }
+
+    #[Test]
+    public function it_preserves_a_numeric_string_key_when_renamed_to_itself(): void
+    {
+        $data = ['zero'];
+        Arr\key_change($data, '0', '0');
+        $this->assertSame(['zero'], $data);
+    }
+
+    #[Test]
     public function it_changes_an_array_key(): void
     {
         $data = ['a' => 1, 'b' => null];
