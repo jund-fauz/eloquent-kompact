@@ -2,6 +2,41 @@
 
 English | [Bahasa Indonesia](UPGRADE.id.md)
 
+## From 3.x to 4.0
+
+```bash
+composer require "jund-fauz/eloquent-kompact:^4.0"
+```
+
+### Update helper calls
+
+| 3.x | 4.0 |
+|---|---|
+| `Array\map($callback, $items)` | `Array\map($items, $callback)` |
+| `Array\map(null, $items)` | `Array\map($items, null)` |
+| `Array\key_change($data, oldKey: 'a', newKey: 'b')` | `Array\key_change($data, oldKeyOrKeyPairs: 'a', newKey: 'b')` |
+| `nullIf($condition, $value)` | `null_if($condition, $value)` |
+
+Update any `use function` imports of `nullIf` too. Positional calls to `key_change($data, 'a', 'b')` still work. The callback passed to `map()` still receives the value followed by its key.
+
+### Review closures passed to named checks
+
+`all()`, `any()`, `is_not()`, `is_all()`, `is_any()`, `is_all_of()` and `is_any_of()` now invoke each direct closure argument without parameters when a check runs. The same applies when a model check falls back to a function. A skipped check never calls its closures. A shared closure can run once per check, so compute its value first if it should run only once.
+
+If a check needs the closure object itself, wrap it in a zero-argument closure. This also avoids an `ArgumentCountError` for callbacks with required parameters.
+
+```php
+$callback = fn ($value) => $value;
+
+// 3.x
+is_all('object', $callback);
+
+// 4.0
+is_all('object', fn () => $callback);
+```
+
+Checks such as `'callable'` and `'not_callable'` resolve to `is_callable()` and inspect the closure without running it. Keep using `is_all('callable', $callback)` directly. This exception also applies to custom functions whose names end in `_callable`, regardless of case.
+
 ## From 2.x to 3.0
 
 ```bash

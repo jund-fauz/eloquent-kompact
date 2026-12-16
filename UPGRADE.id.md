@@ -2,6 +2,41 @@
 
 [English](UPGRADE.md) | Bahasa Indonesia
 
+## Dari 3.x ke 4.0
+
+```bash
+composer require "jund-fauz/eloquent-kompact:^4.0"
+```
+
+### Sesuaikan pemanggilan helper
+
+| 3.x | 4.0 |
+|---|---|
+| `Array\map($callback, $items)` | `Array\map($items, $callback)` |
+| `Array\map(null, $items)` | `Array\map($items, null)` |
+| `Array\key_change($data, oldKey: 'a', newKey: 'b')` | `Array\key_change($data, oldKeyOrKeyPairs: 'a', newKey: 'b')` |
+| `nullIf($condition, $value)` | `null_if($condition, $value)` |
+
+Ganti juga impor `use function` untuk `nullIf`. Pemanggilan dengan argumen posisi seperti `key_change($data, 'a', 'b')` tetap berlaku. Callback untuk `map()` tetap menerima nilai lalu key.
+
+### Periksa closure yang diteruskan ke pengecekan berdasarkan nama
+
+`all()`, `any()`, `is_not()`, `is_all()`, `is_any()`, `is_all_of()` dan `is_any_of()` kini memanggil setiap closure yang diberikan langsung sebagai argumen tanpa parameter saat pengecekan berjalan. Aturan ini juga berlaku saat pengecekan model beralih ke fungsi. Pengecekan yang dilewati tidak memanggil closure. Jika beberapa pengecekan memakai closure yang sama, masing-masing bisa memanggilnya sekali. Hitung nilainya lebih dulu jika closure hanya boleh berjalan sekali.
+
+Jika yang ingin diperiksa adalah objek closure itu sendiri, bungkus dengan closure tanpa parameter. Cara ini juga mencegah `ArgumentCountError` untuk callback yang memerlukan argumen.
+
+```php
+$callback = fn ($value) => $value;
+
+// 3.x
+is_all('object', $callback);
+
+// 4.0
+is_all('object', fn () => $callback);
+```
+
+Pengecekan seperti `'callable'` dan `'not_callable'` mengarah ke `is_callable()` dan memeriksa closure tanpa menjalankannya. Tetap gunakan `is_all('callable', $callback)` secara langsung. Pengecualian ini juga berlaku untuk fungsi kustom yang namanya berakhiran `_callable`, terlepas dari huruf besar atau kecil.
+
 ## Dari 2.x ke 3.0
 
 ```bash
