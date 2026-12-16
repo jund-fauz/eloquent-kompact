@@ -482,3 +482,25 @@ function unset_many(array &$data, string|array ...$keys): void
         unset($data[$key]);
     }
 }
+
+/**
+ * Check whether Laravel considers an array element filled. A missing key returns false.
+ *
+ * @param mixed $data An element such as $array['key'], passed by reference to avoid an undefined key warning
+ * @return bool
+ */
+function filled(mixed &$data): bool
+{
+    return \filled(get($data));
+}
+
+/**
+ * Check whether Laravel considers an array element blank. A missing key returns true.
+ *
+ * @param mixed $data An element such as $array['key'], passed by reference to avoid an undefined key warning
+ * @return bool
+ */
+function blank(mixed &$data): bool
+{
+    return \blank(get($data));
+}
