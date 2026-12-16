@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\File;
+use InvalidArgumentException;
 use JundFauz\EloquentKompact\Array as Arr;
 use JundFauz\EloquentKompact\Builder\Relation;
 use JundFauz\EloquentKompact\Cast\UuidCast;
@@ -634,6 +635,63 @@ class FunctionsTest extends TestCase
         $this->assertTrue(is_any('numeric', 'abc', '2'));
         $this->assertFalse(is_any('numeric', 'abc', null));
         $this->assertFalse(is_any('null'));
+    }
+
+    #[Test]
+    public function it_checks_argument_lists_without_flattening_nested_values(): void
+    {
+        $this->assertTrue(is_all('in', ['a', ['a', 'b']], [2, [1, 2], true]));
+        $this->assertFalse(is_all('in', ['a', ['a']], [2, ['2'], true]));
+        $this->assertTrue(is_any('same_with', [1, 2], [fn () => 3, 3]));
+        $this->assertFalse(is_any('same_with', [1, 2], ['3', 3]));
+        $this->assertTrue(is_all('in'));
+        $this->assertFalse(is_any('in'));
+    }
+
+    #[Test]
+    public function it_checks_the_collection_before_requesting_its_first_item(): void
+    {
+        $invalid = fn ($records) => is_any('not_a',
+            [$records, SupportCollection::class],
+            fn () => [$records->first(), stdClass::class],
+        );
+
+        $this->assertTrue($invalid(null));
+        $this->assertTrue($invalid(collect()));
+        $this->assertTrue($invalid(collect([new ArrayObject()])));
+        $this->assertFalse($invalid(collect([new stdClass()])));
+        $this->assertTrue(is_all('a', [collect(), SupportCollection::class], [new stdClass(), stdClass::class]));
+    }
+
+    #[Test]
+    public function it_only_evaluates_and_validates_argument_lists_that_are_reached(): void
+    {
+        $skipped = fn () => $this->fail('This argument list should have been skipped.');
+
+        $this->assertFalse(is_all('same_with', fn () => [1, 2], $skipped));
+        $this->assertTrue(is_any('same_with', [1, 1], [$skipped, 2]));
+        $this->assertFalse(is_all('same_with', [1, 2], []));
+        $this->assertTrue(is_any('same_with', [1, 1], null));
+    }
+
+    public static function invalidArgumentLists(): array
+    {
+        return [
+            'scalar' => [1],
+            'associative' => [['first' => 1, 'second' => 2]],
+            'too short' => [[1]],
+            'invalid closure result' => [fn () => null],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidArgumentLists')]
+    public function it_rejects_invalid_argument_lists(mixed $group): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('same_with expects a list of at least 2 arguments.');
+
+        is_any('same_with', [1, 2], $group);
     }
 
     #[Test]

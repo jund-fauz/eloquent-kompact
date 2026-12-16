@@ -4,6 +4,7 @@ namespace JundFauz\EloquentKompact;
 
 use BadMethodCallException;
 use Closure;
+use InvalidArgumentException;
 use JundFauz\EloquentKompact\Builder\Collection;
 use JundFauz\EloquentKompact\Builder\Str;
 use ReflectionException;
@@ -50,6 +51,30 @@ function is_function_eligible(string $function): bool
 }
 
 /**
+ * Cache each check's negation flag, resolved function and required parameter count.
+ *
+ * @param string $what
+ * @return array{bool, string, int}
+ * @throws BadMethodCallException When the check cannot be resolved
+ * @throws ReflectionException
+ * @internal
+ */
+function check_info(string $what): array
+{
+    static $cache = [], $rawCache = [];
+    if (! isset($cache[$what])) {
+        [$isNegation, $rawFunction] = is_negation_and_get_raw_function($what);
+        if (! isset($rawCache[$rawFunction])) {
+            $function = resolve_what_function($rawFunction);
+            $required = (new ReflectionFunction($function))->getNumberOfRequiredParameters();
+            $rawCache[$rawFunction] = [$function, $required];
+        }
+        $cache[$what] = [$isNegation, ...$rawCache[$rawFunction]];
+    }
+    return $cache[$what];
+}
+
+/**
  * Runs the function returning a bool that checks $what with the parameters. The function is found
  * once and then cached. A $what with the word not (in snake case) runs the check without it, negated,
  * e.g. execute_what_function('not_in', $needle, $haystack) for ! in($needle, $haystack),
@@ -61,16 +86,12 @@ function is_function_eligible(string $function): bool
  * @param mixed ...$parameters The arguments of the check
  * @return bool
  * @throws BadMethodCallException When no function returning a bool is found for $what
+ * @throws ReflectionException
  * @internal
  */
 function execute_what_function(string $what, ...$parameters): bool
 {
-    static $cache = [], $rawCache = [];
-    if (! isset($cache[$what])) {
-        [$isNegation, $rawFunction] = is_negation_and_get_raw_function($what);
-        $cache[$what] = [$isNegation, $rawCache[$rawFunction] ??= resolve_what_function($rawFunction)];
-    }
-    [$isNegation, $function] = $cache[$what];
+    [$isNegation, $function] = check_info($what);
     $result = $function(...array_map(fn ($value) => ! str_ends_with(strtolower($function), '_callable') && $value instanceof Closure ? $value() : $value, $parameters));
     return $isNegation
         ? not($result)
@@ -134,6 +155,7 @@ function resolve_what_function(string $what): string
  * @param mixed $mainValue The value that is checked, null included; all() and any() give none
  * @return bool
  * @throws BadMethodCallException When no function returning a bool is found for the check
+ * @throws ReflectionException
  * @internal
  */
 function execute(mixed $value, int|string $key, mixed $mainValue = null): bool
@@ -146,6 +168,49 @@ function execute(mixed $value, int|string $key, mixed $mainValue = null): bool
         $arguments = merge($arguments, simple_wrap($value));
     }
     return execute_what_function(...$arguments);
+}
+
+/**
+ * Stop at the first result that decides the outcome. Checks requiring two or more
+ * arguments receive one argument list per call. Only evaluate lists that are reached.
+ *
+ * @param string $what See is_not()
+ * @param array $values Values to flatten, or argument lists and closures returning lists
+ * @param bool $all Whether every call must pass
+ * @return bool The combined result, or $all when no values are passed
+ * @throws BadMethodCallException When the check cannot be resolved
+ * @throws InvalidArgumentException When a reached group is not a list with enough arguments
+ * @throws ReflectionException
+ * @internal
+ */
+function check_values(string $what, array $values, bool $all): bool
+{
+    if (empty($values)) {
+        return $all;
+    }
+    [, , $required] = check_info($what);
+
+    if ($flat = $required < 2) {
+        flat($values);
+    }
+
+    foreach ($values as $value) {
+        if ($flat) {
+            $args = [$value];
+        } else {
+            $args = $value instanceof Closure ? $value() : $value;
+
+            if (! is_array($args) || ! array_is_list($args) || count($args) < $required) {
+                throw new InvalidArgumentException("$what expects a list of at least $required arguments.");
+            }
+        }
+
+        if (($result = execute_what_function($what, ...$args)) !== $all) {
+            return $result;
+        }
+    }
+
+    return $all;
 }
 
 /**
@@ -185,6 +250,7 @@ function any(mixed ...$methodAndParameters): bool
  * @param mixed ...$value The arguments of the check
  * @return bool
  * @throws BadMethodCallException When no function returning a bool is found for $what
+ * @throws ReflectionException
  */
 function is_not(string $what, mixed ...$value): bool
 {
@@ -192,32 +258,36 @@ function is_not(string $what, mixed ...$value): bool
 }
 
 /**
- * Whether the check is true for every value, nested arrays flattened; true without a value.
- * E.g. is_all('null', $a, $b) for is_null($a) && is_null($b)
+ * Whether every call passes, stopping at the first failure. True without values.
+ * Nested arrays are flattened for checks with at most one required parameter.
+ * Otherwise pass a list per call, e.g. is_all('in', [1, [1, 2]], [3, [3, 4]]).
  *
  * @param string $what See is_not()
- * @param mixed ...$values
+ * @param mixed ...$values Values, argument lists or closures supplying them
  * @return bool
+ * @throws InvalidArgumentException When a reached group is not a list with enough arguments
  * @throws BadMethodCallException When no function returning a bool is found for $what
+ * @throws ReflectionException
  */
 function is_all(string $what, ...$values): bool
 {
-    flat($values);
-    return array_all($values, fn ($value) => execute_what_function($what, $value));
+    return check_values($what, $values, true);
 }
 
 /**
- * Whether the check is true for at least one value, nested arrays flattened; false without a value
+ * Whether any call passes, stopping at the first success. False without values.
+ * Uses the same flattening and argument list rules as is_all().
  *
  * @param string $what See is_not()
- * @param mixed ...$values
+ * @param mixed ...$values Values, argument lists or closures supplying them
  * @return bool
+ * @throws InvalidArgumentException When a reached group is not a list with enough arguments
  * @throws BadMethodCallException When no function returning a bool is found for $what
+ * @throws ReflectionException
  */
 function is_any(string $what, ...$values): bool
 {
-    flat($values);
-    return array_any($values, fn ($value) => execute_what_function($what, $value));
+    return check_values($what, $values, false);
 }
 
 /**
@@ -229,6 +299,7 @@ function is_any(string $what, ...$values): bool
  * @param mixed ...$whats See is_not()
  * @return bool
  * @throws BadMethodCallException When no function returning a bool is found for a check that is reached
+ * @throws ReflectionException
  */
 function is_any_of(mixed $value, mixed ...$whats): bool
 {
@@ -244,6 +315,7 @@ function is_any_of(mixed $value, mixed ...$whats): bool
  * @param mixed ...$whats See is_not()
  * @return bool
  * @throws BadMethodCallException When no function returning a bool is found for a check that is reached
+ * @throws ReflectionException
  */
 function is_all_of(mixed $value, mixed ...$whats): bool
 {
