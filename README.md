@@ -100,7 +100,7 @@ Timeline (from the git history): repository created on 2026-10-22, `1.0.0` relea
 
 ## Versioning
 
-This package follows [Semantic Versioning](https://semver.org) and is stable since `1.0.0`: breaking changes only come in a major release (`3.0.0`), new features in a minor release (`3.x.0`) and fixes in a patch release (`3.x.y`). Require it as `^3.0`.
+This package follows [Semantic Versioning](https://semver.org) and has been stable since `1.0.0`. Breaking changes require a major release (`4.0.0`), new features a minor release (`4.x.0`) and fixes a patch release (`4.x.y`). Require it as `^4.0`.
 
 Upgrading from an older major version? See [UPGRADE.md](UPGRADE.md).
 
@@ -1256,6 +1256,8 @@ In `JundFauz\EloquentKompact` (plus `is()` in `JundFauz\EloquentKompact\Compare`
 
 `is_not()`, `is_all()`, `is_any()`, `is_any_of()` and `is_all_of()` take a check by its name. The check is a function that returns a `bool`, found in this order: the name itself (`'defined'` → `defined()`), `is_` + the name (`'null'` → `is_null()`), then `array_is_` + the name (`'list'` → `array_is_list()`), then the same three in this package (`'app_local_or_test'` → `is_app_local_or_test()`), then in its `Compare` (`'is'` → `Compare\is()`), [string](#strings) and [array](#arrays) helpers (`'count_one'` → `Array\is_count_one()`, `'in'` → `Array\in()`). A name with the word `not` (in snake case) is the check without it, negated: `'not_null'` → `! is_null()`, `'not_in'` → `! Array\in()`, `'is_not_null'` → `! is_null()`, so `is_all('not_null', $a, $b)` checks `! is_null()` on every value. A function that returns something else is skipped, so `'file'` is `is_file()`, not `file()`. A name without such a function throws a `BadMethodCallException`.
 
+These helpers, including `all()` and `any()`, call each `Closure` argument without parameters when they reach its check. For example, `any(int: 1, string: fn () => loadName())` skips `loadName()`. A shared closure in `is_all_of()` or `is_any_of()` runs once per check reached. Use `'callable'` or `'not_callable'` to check the closure itself.
+
 | Function | Result |
 |---|---|
 | `is_not($check, ...$arguments)` | The check is `false` for the value: `is_not('array', $value)` → `! is_array($value)`, `is_not('defined', 'FOO')` → `! defined('FOO')`. Every argument goes to the check, so `is_not('in', $needle, $haystack)` → `! in($needle, $haystack)` |
@@ -1271,7 +1273,7 @@ In `JundFauz\EloquentKompact` (plus `is()` in `JundFauz\EloquentKompact\Compare`
 | `same_with_one_of($value, ...$others)` | Whether `$value` is `===` to one of the others; `false` without others |
 | `matches($comparison, $matchAll = true)` | Runs `same_with(...$payload)` across a list of comparison payloads (or `not_same_with()` when a trailing `'not'` element is appended), returning whether every (`$matchAll = true`) or at least one (`$matchAll = false`) matches; returns `$matchAll` when `$comparison` is empty: `matches([[$a, 1], ['5', 5, 'integer'], [$b, 2, 'not']])` → `true` |
 | `cast_as($value, $cast = null)` | The value cast with a cast of Laravel (from a raw database value or a PHP array/object), like an attribute of a model: `cast_as('10.5', 'decimal:2')` → `'10.50'`, `cast_as('paid', Status::class)` → `Status::Paid`, `cast_as([1, 2], 'collection')` → `Collection`. A date cast gives a Carbon object (without needing a database connection). Without a cast the value is returned as it is |
-| `null_if($condition, $value)` / `nullIf($condition, $value)` | `null` if `$condition` is truthy, or `$value`: `null_if($order->isCancelled(), $order->total)`. `nullIf()` is an alias |
+| `null_if($condition, $value)` | Returns `null` if the condition is truthy and `$value` otherwise, e.g. `null_if($order->isCancelled(), $order->total)` |
 | `null_if_not($condition, $value)` | `null` if `$condition` is falsy, or `$value`: `null_if_not($order->isFinished(), $order->total)` |
 | `if_not_null($value, $then)` | `$then` if `$value` is not `null`, or `null`: `if_not_null($paidAt, 'Paid')`. `$then` is evaluated before the call, also when `$value` is `null`. `@experimental` |
 | `is_app_local_or_test()` | Whether the app runs in the `local` or `testing` environment |
@@ -1327,14 +1329,15 @@ In `JundFauz\EloquentKompact\Array`.
 | `compact_and_unset(&$array, ...$keys)` | `compact()` that also unsets the given keys from the array. The array is taken by reference, so it has to be a variable |
 | `unset_many(&$array, ...$keys)` | Unsets multiple keys from an array. Keys can also be grouped in nested arrays, e.g. `unset_many($data, 'a', ['b', ['c']])`. |
 | `assign_as($value, ...$keys)` | `[key => value]` with the same value for every key, e.g. `assign_as(1, 'a', 'b')` → `['a' => 1, 'b' => 1]`; `[]` without keys |
-| `map($array, $callback)` | `array_map()` that also passes the key: `map($array, fn ($value, $key) => "$key=$value")`. The result is a list. Also accepts the legacy `map($callback, $array)` order |
+| `map($array, $callable)` | Pass the array first, e.g. `map($array, fn ($value, $key) => "$key=$value")`. Returns a list. A `null` callback gives a list of `[value, key]` pairs |
 | `flat(&$array)` | Flattens the array in place |
 | `wrap($value)` | Laravel's `Arr::wrap()`: the value as an array, `[]` for `null` |
 | `simple_wrap($value)` | The value as an array when it is not one, keeping `[null]` for `null` |
 | `cast($value, $delimiter = null)` | The items of a collection, a string or a `Stringable` split by `$delimiter` when it is given (`cast('a,b', ',')` → `['a', 'b']`), or `wrap()` of any other value |
 | `filter($array, $callback = null)` | `array_filter()` that also passes the key (`fn ($value, $key)`), keeping the keys |
 | `filter_filled($array)` | The values that are Laravel's `filled()`, keeping the keys: `null`, blank strings and empty arrays or collections are removed; `0`, `'0'` and `false` are kept |
-| `key_change(&$array, $oldKey, $newKey)` | Renames a key in place. The key moves to the end of the array, an existing `$newKey` is replaced, and a missing `$oldKey` gives PHP's `Undefined array key` warning |
+| `filled(&$data)` / `blank(&$data)` | Apply Laravel's rules to a value such as `$array['key']`. For a missing key, `filled($array['key'])` returns `false` and `blank($array['key'])` returns `true` without a warning. Passing the element by reference creates the missing key with value `null`. Both `0` and `false` count as filled |
+| `key_change(&$array, $oldKeyOrKeyPairs, $newKey = null)` | Rename one key with `key_change($data, 'a', 'x')` or several with `key_change($data, ['a' => 'x', 'b' => 'y'])`. Renames run in order and overwrite existing destinations. A missing source triggers PHP's `Undefined array key` warning |
 | `key_values($array)` | `[key, value]` of an array with one item; with several items, every key and then every value in one flat list |
 | `normalize($list)` | The item of a list with one item, or the list as it is. The list needs numeric keys from `0` |
 | `merge(...$arrays)` | `array_merge()` of the arrays |

@@ -100,7 +100,7 @@ Linimasa (dari riwayat git): repository dibuat 2026-10-22, `1.0.0` dirilis 2026-
 
 ## Versi
 
-Package ini mengikuti [Semantic Versioning](https://semver.org) dan stabil sejak `1.0.0`: breaking change hanya datang di rilis major (`3.0.0`), fitur baru di rilis minor (`3.x.0`) dan perbaikan di rilis patch (`3.x.y`). Pasang dengan `^3.0`.
+Package ini mengikuti [Semantic Versioning](https://semver.org) dan stabil sejak `1.0.0`. Breaking change memerlukan rilis major (`4.0.0`), fitur baru memerlukan rilis minor (`4.x.0`), dan perbaikan memerlukan rilis patch (`4.x.y`). Pasang dengan `^4.0`.
 
 Upgrade dari versi major sebelumnya? Lihat [UPGRADE.id.md](UPGRADE.id.md).
 
@@ -1256,6 +1256,8 @@ Di `JundFauz\EloquentKompact` (beserta `is()` di `JundFauz\EloquentKompact\Compa
 
 `is_not()`, `is_all()`, `is_any()`, `is_any_of()` dan `is_all_of()` menerima pengecekan lewat namanya. Pengecekannya adalah fungsi yang mengembalikan `bool`, dicari dengan urutan ini: namanya sendiri (`'defined'` → `defined()`), `is_` + namanya (`'null'` → `is_null()`), lalu `array_is_` + namanya (`'list'` → `array_is_list()`), lalu tiga hal yang sama di package ini (`'app_local_or_test'` → `is_app_local_or_test()`), lalu di helper `Compare` (`'is'` → `Compare\is()`), [string](#string) dan [array](#array)-nya (`'count_one'` → `Array\is_count_one()`, `'in'` → `Array\in()`). Nama yang mengandung kata `not` (dalam snake case) adalah pengecekan tanpa kata itu, dinegasikan: `'not_null'` → `! is_null()`, `'not_in'` → `! Array\in()`, `'is_not_null'` → `! is_null()`, jadi `is_all('not_null', $a, $b)` mengecek `! is_null()` pada setiap nilai. Fungsi yang mengembalikan hal lain dilewati, jadi `'file'` adalah `is_file()`, bukan `file()`. Nama yang tidak punya fungsi seperti itu melempar `BadMethodCallException`.
 
+Helper ini, termasuk `all()` dan `any()`, memanggil setiap argumen `Closure` tanpa parameter saat menjalankan pengecekan terkait. Misalnya, `any(int: 1, string: fn () => loadName())` melewati `loadName()`. Jika beberapa pengecekan di `is_all_of()` atau `is_any_of()` memakai closure yang sama, tiap pengecekan yang dijalankan memanggilnya sekali. Gunakan `'callable'` atau `'not_callable'` untuk memeriksa closure itu sendiri.
+
 | Fungsi | Hasil |
 |---|---|
 | `is_not($check, ...$arguments)` | Pengecekannya `false` untuk nilai itu: `is_not('array', $value)` → `! is_array($value)`, `is_not('defined', 'FOO')` → `! defined('FOO')`. Setiap argumen diteruskan ke pengecekannya, jadi `is_not('in', $needle, $haystack)` → `! in($needle, $haystack)` |
@@ -1271,7 +1273,7 @@ Di `JundFauz\EloquentKompact` (beserta `is()` di `JundFauz\EloquentKompact\Compa
 | `same_with_one_of($value, ...$others)` | Apakah `$value` `===` dengan salah satu nilai lain; `false` tanpa nilai lain |
 | `matches($comparison, $matchAll = true)` | Menjalankan `same_with(...$payload)` pada daftar payload perbandingan (atau `not_same_with()` bila elemen terakhir `'not'` ditambahkan), mengembalikan apakah semua (`$matchAll = true`) atau minimal satu (`$matchAll = false`) cocok; mengembalikan `$matchAll` saat `$comparison` kosong: `matches([[$a, 1], ['5', 5, 'integer'], [$b, 2, 'not']])` → `true` |
 | `cast_as($value, $cast = null)` | Nilai yang di-cast dengan cast Laravel (baik dari nilai mentah database maupun array/object PHP), seperti atribut model: `cast_as('10.5', 'decimal:2')` → `'10.50'`, `cast_as('paid', Status::class)` → `Status::Paid`, `cast_as([1, 2], 'collection')` → `Collection`. Cast tanggal menghasilkan object Carbon (tanpa membutuhkan koneksi database). Tanpa cast, nilainya dikembalikan apa adanya |
-| `null_if($condition, $value)` / `nullIf($condition, $value)` | `null` kalau `$condition` bernilai truthy, atau `$value`: `null_if($order->isCancelled(), $order->total)`. `nullIf()` adalah alias |
+| `null_if($condition, $value)` | Mengembalikan `null` kalau kondisi bernilai truthy dan `$value` jika sebaliknya, misalnya `null_if($order->isCancelled(), $order->total)` |
 | `null_if_not($condition, $value)` | `null` kalau `$condition` bernilai falsy, atau `$value`: `null_if_not($order->isFinished(), $order->total)` |
 | `if_not_null($value, $then)` | `$then` kalau `$value` tidak `null`, atau `null`: `if_not_null($paidAt, 'Lunas')`. `$then` dievaluasi sebelum fungsi dipanggil, juga saat `$value` bernilai `null`. `@experimental` |
 | `is_app_local_or_test()` | Apakah app berjalan di environment `local` atau `testing` |
@@ -1327,14 +1329,15 @@ Di `JundFauz\EloquentKompact\Array`.
 | `compact_and_unset(&$array, ...$keys)` | `compact()` yang juga meng-unset key-key yang diberikan dari array. Array-nya diambil by reference, jadi harus berupa variabel |
 | `unset_many(&$array, ...$keys)` | Meng-unset beberapa key dari array. Key juga bisa dikelompokkan dalam array bersarang, misalnya `unset_many($data, 'a', ['b', ['c']])`. |
 | `assign_as($value, ...$keys)` | `[key => value]` dengan nilai yang sama untuk setiap key, misalnya `assign_as(1, 'a', 'b')` → `['a' => 1, 'b' => 1]`; `[]` tanpa key |
-| `map($array, $callback)` | `array_map()` yang juga memberikan key: `map($array, fn ($value, $key) => "$key=$value")`. Hasilnya berupa list. Juga menerima urutan lama `map($callback, $array)` |
+| `map($array, $callable)` | Berikan array lebih dulu, misalnya `map($array, fn ($value, $key) => "$key=$value")`. Hasilnya berupa list. Callback `null` menghasilkan list pasangan `[nilai, key]` |
 | `flat(&$array)` | Meratakan array di tempat |
 | `wrap($value)` | `Arr::wrap()` Laravel: nilainya sebagai array, `[]` untuk `null` |
 | `simple_wrap($value)` | Nilainya sebagai array kalau bukan array, tetap `[null]` untuk `null` |
 | `cast($value, $delimiter = null)` | Item-item sebuah collection, string atau `Stringable` yang dipecah dengan `$delimiter` kalau diberikan (`cast('a,b', ',')` → `['a', 'b']`), atau `wrap()` dari nilai lain |
 | `filter($array, $callback = null)` | `array_filter()` yang juga memberikan key (`fn ($value, $key)`), key dipertahankan |
 | `filter_filled($array)` | Nilai yang `filled()` menurut Laravel, key dipertahankan: `null`, string kosong dan array atau collection kosong dihapus; `0`, `'0'` dan `false` dipertahankan |
-| `key_change(&$array, $oldKey, $newKey)` | Mengganti nama key di tempat. Key pindah ke akhir array, `$newKey` yang sudah ada diganti, dan `$oldKey` yang tidak ada memunculkan warning `Undefined array key` dari PHP |
+| `filled(&$data)` / `blank(&$data)` | Memeriksa nilai seperti `$array['key']` sesuai aturan Laravel. Jika key belum ada, `filled($array['key'])` menghasilkan `false` dan `blank($array['key'])` menghasilkan `true` tanpa peringatan. Karena argumen diteruskan lewat referensi, PHP membuat key tersebut dengan nilai `null`. Nilai `0` dan `false` tetap dianggap terisi |
+| `key_change(&$array, $oldKeyOrKeyPairs, $newKey = null)` | Ganti satu key dengan `key_change($data, 'a', 'x')` atau beberapa sekaligus dengan `key_change($data, ['a' => 'x', 'b' => 'y'])`. Penggantian berjalan berurutan dan menimpa key tujuan yang sudah ada. Key asal yang tidak ada memicu peringatan `Undefined array key` dari PHP |
 | `key_values($array)` | `[key, value]` dari array dengan satu item; dengan beberapa item, semua key lalu semua value dalam satu list datar |
 | `normalize($list)` | Item dari list dengan satu item, atau list-nya apa adanya. List-nya butuh key numerik mulai dari `0` |
 | `merge(...$arrays)` | `array_merge()` dari array-array itu |
