@@ -97,15 +97,3 @@ function null_if_not(mixed $condition, mixed $ifTrueValue): mixed
         ? $ifTrueValue
         : null;
 }
-
-/**
- * null when the condition is truthy, otherwise the value, e.g. nullIf($order->isCancelled(), $order->total)
- *
- * @param mixed $condition
- * @param mixed $ifNotTrueValue
- * @return mixed
- */
-function nullIf(mixed $condition, mixed $ifNotTrueValue): mixed
-{
-    return null_if($condition, $ifNotTrueValue);
-}

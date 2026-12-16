@@ -37,7 +37,6 @@ use function JundFauz\EloquentKompact\full_path_on_app;
 use function JundFauz\EloquentKompact\if_not_null;
 use function JundFauz\EloquentKompact\null_if;
 use function JundFauz\EloquentKompact\null_if_not;
-use function JundFauz\EloquentKompact\nullIf;
 use function JundFauz\EloquentKompact\is;
 use function JundFauz\EloquentKompact\is_all;
 use function JundFauz\EloquentKompact\is_all_type_of;
@@ -1279,14 +1278,12 @@ class FunctionsTest extends TestCase
     {
         $this->assertNull(null_if(true, 'paid'));
         $this->assertSame('paid', null_if(false, 'paid'));
-        $this->assertNull(nullIf(true, 'paid'));
-        $this->assertNull(nullIf(1, 'paid'));
-        $this->assertNull(nullIf('yes', 'paid'));
-        $this->assertSame('paid', nullIf(false, 'paid'));
-        $this->assertSame('paid', nullIf(0, 'paid'));
-        $this->assertSame('paid', nullIf('', 'paid'));
-        $this->assertSame('paid', nullIf(null, 'paid'));
-        $this->assertSame([], nullIf([], []));
+        $this->assertNull(null_if(1, 'paid'));
+        $this->assertNull(null_if('yes', 'paid'));
+        $this->assertSame('paid', null_if(0, 'paid'));
+        $this->assertSame('paid', null_if('', 'paid'));
+        $this->assertSame('paid', null_if(null, 'paid'));
+        $this->assertSame([], null_if([], []));
     }
 
     #[Test]
