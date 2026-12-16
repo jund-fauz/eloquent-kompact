@@ -17,6 +17,7 @@ use function JundFauz\EloquentKompact\is_any;
 use function JundFauz\EloquentKompact\is_any_of;
 use function JundFauz\EloquentKompact\is_not;
 use function JundFauz\EloquentKompact\is_not_null;
+use function JundFauz\EloquentKompact\same_with;
 
 /**
  * Flattens the array in place, nested arrays included
@@ -142,20 +143,25 @@ function filter_filled(array $data): array
 }
 
 /**
- * Renames a key in place; the new key is moved to the end and replaces an existing key with the same name
+ * Renames keys in place, processing pairs in order and replacing existing destination values.
  *
  * @param array $array
- * @param string $oldKey
- * @param string $newKey
+ * @param string|array $oldKeyOrKeyPairs A source key or an array of old key => new key pairs
+ * @param string|null $newKey Destination for a single source key
  * @return void
  */
-function key_change(array &$array, string $oldKey, string $newKey): void
+function key_change(array &$array, string|array $oldKeyOrKeyPairs, ?string $newKey = null): void
 {
-    if ($oldKey === $newKey) {
-        return;
+    if (is_string($oldKeyOrKeyPairs)) {
+        $oldKeyOrKeyPairs = [$oldKeyOrKeyPairs => $newKey];
     }
-    $array[$newKey] = $array[$oldKey];
-    unset($array[$oldKey]);
+    foreach ($oldKeyOrKeyPairs as $oldKey => $newKey) {
+        if (same_with($oldKey, $newKey, 'string')) {
+            continue;
+        }
+        $array[$newKey] = $array[$oldKey];
+        unset($array[$oldKey]);
+    }
 }
 
 /**
