@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-16
+
+### Added
+
+- Added `Array\filled()` and `Array\blank()` to check values at array keys using Laravel's rules, treating missing keys as blank.
+- Added support for multiple old-to-new key pairs in `Array\key_change()`.
+
+### Changed
+
+- Named checks evaluate closure arguments without parameters when each check runs. Functions ending in `_callable`, including `is_callable`, receive the original closure.
+- Renamed the second parameter of `Array\key_change()` from `$oldKey` to `$oldKeyOrKeyPairs`. Update named arguments accordingly.
+
+### Removed
+
+- Removed the callback-first form of `Array\map()`. Pass the array first and the callback or `null` second.
+- Removed the `nullIf()` alias. Use `null_if()` instead.
+
+### Documentation
+
+- Updated both READMEs with the new check behavior and array helper signatures.
+- Added migration examples for 3.x users in [English](https://github.com/jund-fauz/eloquent-kompact/blob/v4.0.0/UPGRADE.md) and [Indonesian](https://github.com/jund-fauz/eloquent-kompact/blob/v4.0.0/UPGRADE.id.md).
+
+### Tests
+
+- Covered closure evaluation, short-circuiting, callable checks, array-first mapping, missing and present array keys, and batch key renaming.
+
 ## [3.30.0] - 2026-12-14
 
 ### Added
@@ -3306,7 +3332,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.30.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.30.0...v4.0.0
 [3.30.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.29.0...v3.30.0
 [3.29.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.28.0...v3.29.0
 [3.28.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.27.0...v3.28.0
