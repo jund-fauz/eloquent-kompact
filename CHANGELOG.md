@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-16
+
+### Added
+
+- `is_all()` and `is_any()` now accept one argument list per call for checks with two or more required parameters, including `is_a`, `not_a`, `in` and `same_with`. Nested arrays stay intact within each list.
+- A closure can supply a whole argument list or a single argument. Both helpers stop as soon as the result is known, skipping later closures and list validation.
+
+### Documentation
+
+- Updated both READMEs and PHPDoc with the argument list rules. The READMEs show how to check a collection before accessing its first item.
+
+### Tests
+
+- Covered type checks, negation, nested arrays, optional arguments, lazy evaluation, invalid lists and calls without values.
+
 ## [4.0.0] - 2026-12-16
 
 ### Added
@@ -3332,7 +3347,8 @@ The first stable release: from now on, breaking changes only come in a major rel
 - `RawQuery` static helpers for raw SQL expressions.
 - Translations for `en` and `id`.
 
-[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/jund-fauz/eloquent-kompact/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.30.0...v4.0.0
 [3.30.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.29.0...v3.30.0
 [3.29.0]: https://github.com/jund-fauz/eloquent-kompact/compare/v3.28.0...v3.29.0
