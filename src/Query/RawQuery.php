@@ -595,6 +595,17 @@ class RawQuery extends Builder implements Expression
     }
 
     /**
+     * Append an `INNER JOIN` clause for the given table.
+     *
+     * @param string $table
+     * @return static
+     */
+    public function innerJoin(string $table): static
+    {
+        return $this->set(word_concat($this, 'INNER JOIN', $table));
+    }
+
+    /**
      * Append an `ON` clause for the given condition.
      *
      * @param string|self $columnName
