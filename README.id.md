@@ -999,7 +999,8 @@ Di tabel ini, `x` adalah subjek saat ini.
 | `RawQuery::rowNumber($overWhat = '')` | `ROW_NUMBER() OVER(...)`, dengan konten klausa window opsional seperti `ORDER BY created_at` |
 | `RawQuery::relations($column, $model)` | Kolom dengan tabel yang dinamai dari satu model, misalnya `relations('name', BlogPost::class)` → `blog_posts.name`; `['latest' => Post::class]` menghasilkan `latest_posts`, dan kolom kosong hanya menghasilkan tabelnya. Tidak di-quote, tidak mendapat table prefix dan tidak membaca `$table` model; pakai [`qualify()`](#statich) untuk itu |
 | `RawQuery::select($columns, $table)` | `SELECT a, b FROM table`; kolom dan tabel dapat berupa string atau array, dengan array asosiatif untuk memetakan nama ke alias |
-| `RawQuery::join($table)->on($condition)` | Menambahkan klausa `JOIN table ON condition` |
+| `$query->join($table)->on($condition)` | Menambahkan klausa `JOIN table ON condition` |
+| `$query->innerJoin($table)->on($condition)` | Menambahkan klausa `INNER JOIN table ON condition` secara eksplisit |
 | `$query->then($column)` | Menambahkan ekspresi kolom, dipisahkan dengan koma |
 | `RawQuery::recursive($name, $table, $columns, $where, $joinOn, $select = '*', $isUnionAll = true)` | CTE rekursif pada tabel yang mereferensikan dirinya sendiri: `WITH RECURSIVE name AS (SELECT columns FROM table WHERE where UNION ALL SELECT table.columns FROM table JOIN name ON joinOn) SELECT select FROM name`, dalam beberapa baris |
 | `RawQuery::recursiveUnion($name, $anchor, $recursive, $select = '*', $isUnionAll = true)` | `WITH RECURSIVE name AS (anchor UNION ALL recursive) SELECT select FROM name`, dalam beberapa baris, untuk dua query apa pun |
@@ -1012,11 +1013,11 @@ RawQuery::flexibleCase(['paid_at IS NULL' => "'unpaid'"], "'paid'")->as('status'
 RawQuery::create('id')->in(RawQuery::select('user_id', 'posts')->where('published_is'))->build();
 // id IN (SELECT user_id FROM posts WHERE published_is = ?)
 
-RawQuery::select(['id' => 'user_id', 'name'], ['users' => 'u'])
-    ->join('posts')
+RawQuery::select(['u.id' => 'user_id', 'u.name'], ['users' => 'u'])
+    ->innerJoin('posts')
     ->on(RawQuery::create('u.id')->compare('posts.user_id'))
     ->build();
-// SELECT id AS user_id, name FROM users AS u JOIN posts ON u.id = posts.user_id
+// SELECT u.id AS user_id, u.name FROM users AS u INNER JOIN posts ON u.id = posts.user_id
 
 RawQuery::create('id')->then(RawQuery::create('name')->as('user_name'))->build();
 // id, name AS user_name
