@@ -1258,10 +1258,26 @@ Di `JundFauz\EloquentKompact` (beserta `is()` di `JundFauz\EloquentKompact\Compa
 
 Helper ini, termasuk `all()` dan `any()`, memanggil setiap argumen `Closure` tanpa parameter saat menjalankan pengecekan terkait. Misalnya, `any(int: 1, string: fn () => loadName())` melewati `loadName()`. Jika beberapa pengecekan di `is_all_of()` atau `is_any_of()` memakai closure yang sama, tiap pengecekan yang dijalankan memanggilnya sekali. Gunakan `'callable'` atau `'not_callable'` untuk memeriksa closure itu sendiri.
 
+Sejak 4.1, jika fungsi pengecekan punya dua atau lebih parameter wajib, `is_all()` dan `is_any()` menerima satu daftar argumen posisi per pemanggilan. Closure bisa menghasilkan seluruh daftar atau satu argumen saja. Array bersarang di dalam daftar tetap utuh. Saat mencapai suatu pengecekan, helper melempar `InvalidArgumentException` jika nilainya bukan daftar berindeks berurutan mulai dari nol atau jumlah argumennya kurang.
+
+```php
+use Illuminate\Support\Collection;
+use function JundFauz\EloquentKompact\{is_all, is_any};
+
+is_all('in', [$status, ['paid', 'sent']], [$role, ['admin', 'editor']]);
+
+$invalid = is_any('not_a',
+    [$records, Collection::class],
+    fn () => [$records->first(), Ledger::class],
+);
+```
+
+Di sini `not_a` menegasikan hasil `is_a()` bawaan PHP. Kalau `$records` bukan collection, `is_any()` langsung mengembalikan `true` tanpa memanggil `first()`. Untuk collection kosong, hasilnya juga `true` karena `first()` mengembalikan `null`.
+
 | Fungsi | Hasil |
 |---|---|
 | `is_not($check, ...$arguments)` | Pengecekannya `false` untuk nilai itu: `is_not('array', $value)` → `! is_array($value)`, `is_not('defined', 'FOO')` → `! defined('FOO')`. Setiap argumen diteruskan ke pengecekannya, jadi `is_not('in', $needle, $haystack)` → `! in($needle, $haystack)` |
-| `is_all($check, ...$values)` / `is_any($check, ...$values)` | Pengecekannya `true` untuk semua nilai / minimal satu nilai, termasuk array bersarang: `is_all('null', $a, $b)`, `is_any('numeric', 'abc', '2')` → `true`. Tanpa nilai `true` / `false` |
+| `is_all($check, ...$values)` / `is_any($check, ...$values)` | Semua / minimal satu pengecekan bernilai `true`. Untuk fungsi dengan maksimal satu parameter wajib, helper meratakan array bersarang, misalnya `is_all('null', $a, [$b])`. Tanpa nilai, hasilnya `true` / `false`. |
 | `is_any_of($value, ...$checks)` | Minimal satu pengecekan bernilai `true` untuk nilai itu, berhenti di yang pertama: `is_any_of($value, 'int', 'string')`. Parameter tambahan lewat named argument, nilainya duluan: `is_any_of($value, 'int', in: 'min,max')` → `is_int($value) \|\| in($value, 'min,max')` |
 | `is_all_of($value, ...$checks)` | Semua pengecekan bernilai `true` untuk nilai itu, berhenti di `false` pertama; `true` tanpa pengecekan: `is_all_of($value, 'string', 'numeric')`. Named argument seperti `is_any_of()` |
 | `all(...$checks)` / `any(...$checks)` | Semua / minimal satu pengecekan bernilai `true`, masing-masing berupa named argument beserta argumennya, berhenti lebih awal; `true` / `false` tanpa pengecekan: `all(method_exists: [$class, $method], same_with: [$a, $b])` |
@@ -1269,7 +1285,7 @@ Helper ini, termasuk `all()` dan `any()`, memanggil setiap argumen `Closure` tan
 | `is_not_null($value)` | `! is_null()` |
 | `not($condition)` | `! $condition` |
 | `same_with($a, $b, $cast = null)` / `not_same_with($a, $b, $cast = null)` | `$a === $b` / `$a !== $b`. Dengan cast, kedua nilai di-cast dulu dengannya: `same_with('5', 5, 'integer')` → `true` |
-| `Compare\is($a, $b)` | `$a === $b` (di `JundFauz\EloquentKompact\Compare`; juga dikenali sebagai `'is'` / `'not_is'` di `all()`, `any()`, `is_not()`, `is_any_of()` dan `is_all_of()` — pada model Eloquent, `'is'` memanggil `Model::is()`) |
+| `Compare\is($a, $b)` | `$a === $b` di `JundFauz\EloquentKompact\Compare`. Helper pengecekan menerima `'is'` / `'not_is'`. Pada model Eloquent, `'is'` memanggil `Model::is()`. |
 | `same_with_one_of($value, ...$others)` | Apakah `$value` `===` dengan salah satu nilai lain; `false` tanpa nilai lain |
 | `matches($comparison, $matchAll = true)` | Menjalankan `same_with(...$payload)` pada daftar payload perbandingan (atau `not_same_with()` bila elemen terakhir `'not'` ditambahkan), mengembalikan apakah semua (`$matchAll = true`) atau minimal satu (`$matchAll = false`) cocok; mengembalikan `$matchAll` saat `$comparison` kosong: `matches([[$a, 1], ['5', 5, 'integer'], [$b, 2, 'not']])` → `true` |
 | `cast_as($value, $cast = null)` | Nilai yang di-cast dengan cast Laravel (baik dari nilai mentah database maupun array/object PHP), seperti atribut model: `cast_as('10.5', 'decimal:2')` → `'10.50'`, `cast_as('paid', Status::class)` → `Status::Paid`, `cast_as([1, 2], 'collection')` → `Collection`. Cast tanggal menghasilkan object Carbon (tanpa membutuhkan koneksi database). Tanpa cast, nilainya dikembalikan apa adanya |

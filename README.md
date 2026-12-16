@@ -1258,10 +1258,26 @@ In `JundFauz\EloquentKompact` (plus `is()` in `JundFauz\EloquentKompact\Compare`
 
 These helpers, including `all()` and `any()`, call each `Closure` argument without parameters when they reach its check. For example, `any(int: 1, string: fn () => loadName())` skips `loadName()`. A shared closure in `is_all_of()` or `is_any_of()` runs once per check reached. Use `'callable'` or `'not_callable'` to check the closure itself.
 
+Since 4.1, `is_all()` and `is_any()` accept one positional argument list per call when the check requires two or more arguments. A closure can supply the whole list or an individual argument. Nested arrays within a list stay intact. Each group is validated only when reached. A group that isn't a zero-based list or has too few arguments triggers `InvalidArgumentException`.
+
+```php
+use Illuminate\Support\Collection;
+use function JundFauz\EloquentKompact\{is_all, is_any};
+
+is_all('in', [$status, ['paid', 'sent']], [$role, ['admin', 'editor']]);
+
+$invalid = is_any('not_a',
+    [$records, Collection::class],
+    fn () => [$records->first(), Ledger::class],
+);
+```
+
+Here `not_a` negates PHP's `is_a()`. If `$records` is not a collection, `is_any()` returns `true` immediately and skips `first()`. An empty collection also returns `true` because its first item is `null`.
+
 | Function | Result |
 |---|---|
 | `is_not($check, ...$arguments)` | The check is `false` for the value: `is_not('array', $value)` → `! is_array($value)`, `is_not('defined', 'FOO')` → `! defined('FOO')`. Every argument goes to the check, so `is_not('in', $needle, $haystack)` → `! in($needle, $haystack)` |
-| `is_all($check, ...$values)` / `is_any($check, ...$values)` | The check is `true` for every value / at least one value, nested arrays included: `is_all('null', $a, $b)`, `is_any('numeric', 'abc', '2')` → `true`. Without values `true` / `false` |
+| `is_all($check, ...$values)` / `is_any($check, ...$values)` | Every call / at least one call passes. Checks with at most one required parameter flatten nested arrays, e.g. `is_all('null', $a, [$b])`. With no values the results are `true` / `false`. |
 | `is_any_of($value, ...$checks)` | At least one of the checks is `true` for the value, stopping at the first one: `is_any_of($value, 'int', 'string')`. Extra parameters go in a named argument, the value first: `is_any_of($value, 'int', in: 'min,max')` → `is_int($value) \|\| in($value, 'min,max')` |
 | `is_all_of($value, ...$checks)` | Every check is `true` for the value, stopping at the first `false` one; `true` without a check: `is_all_of($value, 'string', 'numeric')`. Named arguments like `is_any_of()` |
 | `all(...$checks)` / `any(...$checks)` | Every check / at least one check is `true`, each one a named argument with its arguments, stopping early; `true` / `false` without a check: `all(method_exists: [$class, $method], same_with: [$a, $b])` |
@@ -1269,7 +1285,7 @@ These helpers, including `all()` and `any()`, call each `Closure` argument witho
 | `is_not_null($value)` | `! is_null()` |
 | `not($condition)` | `! $condition` |
 | `same_with($a, $b, $cast = null)` / `not_same_with($a, $b, $cast = null)` | `$a === $b` / `$a !== $b`. With a cast, both values are cast with it first: `same_with('5', 5, 'integer')` → `true` |
-| `Compare\is($a, $b)` | `$a === $b` (in `JundFauz\EloquentKompact\Compare`; also resolved as `'is'` / `'not_is'` in `all()`, `any()`, `is_not()`, `is_any_of()` and `is_all_of()` — on Eloquent models, `'is'` calls `Model::is()` instead) |
+| `Compare\is($a, $b)` | `$a === $b` in `JundFauz\EloquentKompact\Compare`. The check helpers accept `'is'` / `'not_is'`. On Eloquent models, `'is'` calls `Model::is()`. |
 | `same_with_one_of($value, ...$others)` | Whether `$value` is `===` to one of the others; `false` without others |
 | `matches($comparison, $matchAll = true)` | Runs `same_with(...$payload)` across a list of comparison payloads (or `not_same_with()` when a trailing `'not'` element is appended), returning whether every (`$matchAll = true`) or at least one (`$matchAll = false`) matches; returns `$matchAll` when `$comparison` is empty: `matches([[$a, 1], ['5', 5, 'integer'], [$b, 2, 'not']])` → `true` |
 | `cast_as($value, $cast = null)` | The value cast with a cast of Laravel (from a raw database value or a PHP array/object), like an attribute of a model: `cast_as('10.5', 'decimal:2')` → `'10.50'`, `cast_as('paid', Status::class)` → `Status::Paid`, `cast_as([1, 2], 'collection')` → `Collection`. A date cast gives a Carbon object (without needing a database connection). Without a cast the value is returned as it is |
